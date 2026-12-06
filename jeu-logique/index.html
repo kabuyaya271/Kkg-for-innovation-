@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Carré logique 9x9 — KKG for Innovation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        if (window.tailwind) tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Outfit', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Pastels distincts pour les 9 blocs 3x3 */
+        .block-color-0 { background-color: #E0F2FE; }
+        .block-color-1 { background-color: #DCFCE7; }
+        .block-color-2 { background-color: #FFEDD5; }
+        .block-color-3 { background-color: #F3E8FF; }
+        .block-color-4 { background-color: #FEF9C3; }
+        .block-color-5 { background-color: #CCFBF1; }
+        .block-color-6 { background-color: #FCE7F3; }
+        .block-color-7 { background-color: #FFE4E6; }
+        .block-color-8 { background-color: #E2E8F0; }
+
+        .cell-peer { filter: brightness(0.93); }
+        .cell-same-num { background-color: #A5B4FC !important; }
+        .cell-selected {
+            box-shadow: inset 0 0 0 3px #4F46E5;
+            background-color: #C7D2FE !important;
+        }
+        .cell-error {
+            background-color: #FCA5A5 !important;
+            color: #991B1B !important;
+        }
+
+        .btn-press { transition: transform 0.1s ease, box-shadow 0.1s ease; }
+        .btn-press:active { transform: scale(0.95); }
+        .modal-backdrop { backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans min-h-screen text-slate-800 flex flex-col items-center justify-between p-2 sm:p-4">
+
+<!-- En-tête -->
+<header class="w-full max-w-md flex items-center justify-between bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 mb-2">
+    <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-indigo-200">9x9</div>
+        <div>
+            <h1 class="text-base font-extrabold leading-tight text-slate-900">CARRÉ LOGIQUE</h1>
+            <div class="text-xs text-indigo-600 font-semibold" id="level-display">Niveau 1 (Facile)</div>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">
+            <i class="fa-regular fa-clock text-indigo-500"></i>
+            <span id="timer">00:00</span>
+        </div>
+        <button onclick="openStore()" class="flex items-center gap-1 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl btn-press" aria-label="Boutique">
+            <i class="fa-solid fa-coins text-amber-500 text-xs"></i>
+            <span id="coins-count" class="text-xs font-bold text-amber-800">100</span>
+            <i class="fa-solid fa-plus text-[10px] text-amber-600 ml-1 bg-amber-200/60 rounded-full w-3.5 h-3.5 flex items-center justify-center"></i>
+        </button>
+    </div>
+</header>
+
+<!-- Plateau -->
+<main class="w-full max-w-md flex flex-col items-center gap-3">
+    <div class="w-full aspect-square bg-slate-800 p-1.5 rounded-2xl shadow-xl relative overflow-hidden border-4 border-slate-800">
+        <div id="board" class="w-full h-full grid grid-cols-9 grid-rows-9 gap-[1px] bg-slate-700 rounded-xl overflow-hidden"></div>
+    </div>
+
+    <div class="w-full flex flex-col gap-2">
+        <div id="numpad" class="grid grid-cols-9 gap-1 sm:gap-1.5 w-full"></div>
+
+        <div class="grid grid-cols-4 gap-2 w-full mt-1">
+            <button onclick="eraseCell()" class="flex flex-col items-center justify-center bg-white hover:bg-slate-50 py-2 rounded-xl border border-slate-200 shadow-sm text-slate-700 btn-press">
+                <i class="fa-solid fa-eraser text-lg text-rose-500"></i>
+                <span class="text-[10px] font-bold mt-0.5 uppercase tracking-wider">Effacer</span>
+            </button>
+            <button onclick="useHint()" class="flex flex-col items-center justify-center bg-white hover:bg-slate-50 py-2 rounded-xl border border-slate-200 shadow-sm text-slate-700 btn-press relative">
+                <i class="fa-solid fa-lightbulb text-lg text-amber-500"></i>
+                <span class="text-[10px] font-bold mt-0.5 uppercase tracking-wider">Indice</span>
+                <span id="hint-count" class="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] font-extrabold min-w-4 h-4 px-1 rounded-full flex items-center justify-center border border-white">3</span>
+            </button>
+            <button onclick="resetCurrentLevel()" class="flex flex-col items-center justify-center bg-white hover:bg-slate-50 py-2 rounded-xl border border-slate-200 shadow-sm text-slate-700 btn-press">
+                <i class="fa-solid fa-rotate-left text-lg text-indigo-500"></i>
+                <span class="text-[10px] font-bold mt-0.5 uppercase tracking-wider">Recommencer</span>
+            </button>
+            <button onclick="openStore()" class="flex flex-col items-center justify-center bg-gradient-to-r from-amber-500 to-orange-500 py-2 rounded-xl text-white shadow-md shadow-orange-200 btn-press">
+                <i class="fa-solid fa-store text-lg"></i>
+                <span class="text-[10px] font-bold mt-0.5 uppercase tracking-wider">Boutique</span>
+            </button>
+        </div>
+        <p class="text-[11px] text-slate-400 text-center mt-1">Clavier : chiffres 1–9, flèches pour se déplacer, Retour arrière pour effacer.</p>
+    </div>
+</main>
+
+<!-- Boutique -->
+<div id="store-modal" class="fixed inset-0 bg-slate-900/60 modal-backdrop hidden flex items-center justify-center p-4 z-50" onclick="if (event.target === this) closeStore()">
+    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-slate-100">
+        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-4 text-white flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-store text-xl"></i>
+                <h2 class="font-bold text-lg">Boutique</h2>
+            </div>
+            <button onclick="closeStore()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition" aria-label="Fermer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-4 flex flex-col gap-3 max-h-[75vh] overflow-y-auto">
+            <p class="text-xs text-slate-500 text-center font-medium">Échangez vos pièces contre des indices pour venir à bout des grilles difficiles.</p>
+
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-500 text-lg"><i class="fa-solid fa-lightbulb"></i></div>
+                    <div>
+                        <div class="font-bold text-sm text-slate-800">Lot de 3 indices</div>
+                        <div class="text-xs text-slate-500">Révèle les bons chiffres</div>
+                    </div>
+                </div>
+                <button onclick="buyHints(3, 50)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1 shadow-sm btn-press">
+                    <i class="fa-solid fa-coins text-amber-300"></i> 50
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl border border-purple-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600 text-lg"><i class="fa-solid fa-box-open"></i></div>
+                    <div>
+                        <div class="font-bold text-sm text-purple-900">Cadeau mystère</div>
+                        <div class="text-xs text-purple-600">De 2 à 8 indices au hasard</div>
+                    </div>
+                </div>
+                <button onclick="buyMysteryBox(80)" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1 shadow-sm btn-press">
+                    <i class="fa-solid fa-coins text-amber-300"></i> 80
+                </button>
+            </div>
+
+            <div class="my-1 border-b border-slate-100"></div>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center">Packs de pièces — démonstration</span>
+            <p class="text-[11px] text-slate-400 text-center -mt-2">Aucun paiement n'est effectué : ces packs sont offerts dans cette version.</p>
+
+            <div class="flex items-center justify-between p-3 bg-emerald-50 rounded-2xl border border-emerald-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 text-lg"><i class="fa-solid fa-coins"></i></div>
+                    <div>
+                        <div class="font-bold text-sm text-emerald-950">500 pièces</div>
+                        <div class="text-xs text-emerald-600">Pack de départ</div>
+                    </div>
+                </div>
+                <button onclick="claimDemoCoins(500)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm btn-press">Gratuit</button>
+            </div>
+
+            <div class="flex items-center justify-between p-3 bg-emerald-50 rounded-2xl border border-emerald-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 text-lg"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div>
+                        <div class="font-bold text-sm text-emerald-950">2000 pièces</div>
+                        <div class="text-xs text-emerald-600">Grand pack</div>
+                    </div>
+                </div>
+                <button onclick="claimDemoCoins(2000)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm btn-press">Gratuit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Victoire -->
+<div id="victory-modal" class="fixed inset-0 bg-slate-900/70 modal-backdrop hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl flex flex-col items-center gap-4">
+        <div class="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center text-amber-500 text-4xl shadow-inner">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-black text-slate-800">NIVEAU RÉUSSI !</h2>
+            <p class="text-xs text-slate-500 mt-1">Belle logique ! Vous avez résolu le carré 9x9.</p>
+        </div>
+        <div class="w-full bg-slate-50 p-4 rounded-2xl border border-slate-200 flex justify-around">
+            <div>
+                <div class="text-xs text-slate-400 font-medium">Temps</div>
+                <div id="victory-time" class="text-base font-extrabold text-slate-700">00:00</div>
+            </div>
+            <div class="border-r border-slate-200"></div>
+            <div>
+                <div class="text-xs text-slate-400 font-medium">Récompense</div>
+                <div id="victory-reward" class="text-base font-extrabold text-amber-500 flex items-center gap-1">
+                    <i class="fa-solid fa-coins"></i> +50
+                </div>
+            </div>
+        </div>
+        <button onclick="nextLevel()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-indigo-200 btn-press text-sm uppercase tracking-wider">
+            Niveau suivant <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Notification -->
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+    <i class="fa-solid fa-circle-info text-indigo-400"></i>
+    <span id="toast-msg"></span>
+</div>
+
+<script>
+    const STORAGE_KEY = 'kkg-carre-logique';
+
+    // État du jeu
+    let currentLevel = 1;
+    let coins = 100;
+    let hints = 3;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let selectedCellIndex = null;
+    let solved = false;
+
+    let solutionBoard = [];  // solution complète (81 cases)
+    let initialBoard = [];   // chiffres donnés au départ
+    let userBoard = [];      // grille de l'utilisateur
+    let hintCells = new Set(); // cases révélées par un indice (verrouillées)
+
+    const rowOf = i => Math.floor(i / 9);
+    const colOf = i => i % 9;
+    const blockOf = i => Math.floor(rowOf(i) / 3) * 3 + Math.floor(colOf(i) / 3);
+
+    // ---------- Sauvegarde ----------
+    function save() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                currentLevel, coins, hints, timerSeconds, solved,
+                solutionBoard, initialBoard, userBoard, hintCells: [...hintCells]
+            }));
+        } catch (e) { /* stockage indisponible : on continue sans sauvegarde */ }
+    }
+
+    function load() {
+        try {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (!data || !Array.isArray(data.solutionBoard) || data.solutionBoard.length !== 81) return false;
+            ({ currentLevel, coins, hints, timerSeconds, solutionBoard, initialBoard, userBoard } = data);
+            hintCells = new Set(data.hintCells || []);
+            solved = !!data.solved;
+            return true;
+        } catch (e) { return false; }
+    }
+
+    // ---------- Démarrage ----------
+    window.onload = function () {
+        buildNumpad();
+        document.addEventListener('keydown', onKey);
+        if (load()) {
+            if (solved) { currentLevel++; startLevel(currentLevel); }
+            else { refreshHud(); startTimer(); renderBoard(); }
+        } else {
+            startLevel(currentLevel);
+        }
+    };
+
+    function buildNumpad() {
+        const pad = document.getElementById('numpad');
+        for (let n = 1; n <= 9; n++) {
+            const b = document.createElement('button');
+            b.className = 'num-btn bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-lg py-2.5 rounded-xl shadow-sm border border-slate-200 btn-press disabled:opacity-30';
+            b.textContent = n;
+            b.dataset.num = n;
+            b.onclick = () => inputNumber(n);
+            pad.appendChild(b);
+        }
+    }
+
+    function cluesForLevel(level) {
+        // Facile ~40 indices, Expert ~26
+        return Math.max(26, 40 - Math.floor((level - 1) * 1.5));
+    }
+
+    function getDifficultyName(clues) {
+        if (clues >= 36) return 'Facile';
+        if (clues >= 31) return 'Moyen';
+        if (clues >= 28) return 'Difficile';
+        return 'Expert';
+    }
+
+    function startLevel(level) {
+        timerSeconds = 0;
+        solved = false;
+        selectedCellIndex = null;
+        hintCells = new Set();
+        generateSudokuPuzzle(cluesForLevel(level));
+        refreshHud();
+        startTimer();
+        renderBoard();
+        save();
+    }
+
+    function refreshHud() {
+        document.getElementById('level-display').innerText =
+            `Niveau ${currentLevel} (${getDifficultyName(cluesForLevel(currentLevel))})`;
+        document.getElementById('coins-count').innerText = coins;
+        document.getElementById('hint-count').innerText = hints;
+        updateTimerDisplay();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (document.hidden) return; // pause quand l'onglet est masqué
+            timerSeconds++;
+            updateTimerDisplay();
+            if (timerSeconds % 10 === 0) save();
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+        const secs = (timerSeconds % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${mins}:${secs}`;
+    }
+
+    // ---------- Générateur ----------
+    function generateSudokuPuzzle(cluesCount) {
+        solutionBoard = Array(81).fill(0);
+        fillBoard(solutionBoard);
+
+        // On retire des chiffres un à un, en ne gardant que les retraits
+        // qui laissent une solution unique.
+        initialBoard = [...solutionBoard];
+        let filled = 81;
+        for (const idx of shuffle([...Array(81).keys()])) {
+            if (filled <= cluesCount) break;
+            const backup = initialBoard[idx];
+            initialBoard[idx] = 0;
+            if (countSolutions([...initialBoard], 2) !== 1) {
+                initialBoard[idx] = backup;
+            } else {
+                filled--;
+            }
+        }
+        userBoard = [...initialBoard];
+    }
+
+    function fillBoard(board) {
+        const i = board.indexOf(0);
+        if (i === -1) return true;
+        for (const num of shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+            if (isValidPlacement(board, rowOf(i), colOf(i), num)) {
+                board[i] = num;
+                if (fillBoard(board)) return true;
+                board[i] = 0;
+            }
+        }
+        return false;
+    }
+
+    // Compte les solutions (s'arrête dès que `limit` est atteint).
+    // Choisit à chaque étape la case la plus contrainte.
+    function countSolutions(board, limit) {
+        let best = -1, bestCands = null;
+        for (let i = 0; i < 81; i++) {
+            if (board[i] !== 0) continue;
+            const cands = [];
+            for (let n = 1; n <= 9; n++) if (isValidPlacement(board, rowOf(i), colOf(i), n)) cands.push(n);
+            if (cands.length === 0) return 0;
+            if (!bestCands || cands.length < bestCands.length) {
+                best = i; bestCands = cands;
+                if (cands.length === 1) break;
+            }
+        }
+        if (best === -1) return 1;
+        let count = 0;
+        for (const n of bestCands) {
+            board[best] = n;
+            count += countSolutions(board, limit - count);
+            if (count >= limit) break;
+        }
+        board[best] = 0;
+        return count;
+    }
+
+    function isValidPlacement(board, row, col, num) {
+        for (let i = 0; i < 9; i++) {
+            if (board[row * 9 + i] === num) return false;
+            if (board[i * 9 + col] === num) return false;
+            const blockRow = 3 * Math.floor(row / 3) + Math.floor(i / 3);
+            const blockCol = 3 * Math.floor(col / 3) + (i % 3);
+            if (board[blockRow * 9 + blockCol] === num) return false;
+        }
+        return true;
+    }
+
+    // Mélange de Fisher-Yates (non biaisé)
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // ---------- Affichage ----------
+    const isLocked = i => initialBoard[i] !== 0 || hintCells.has(i);
+
+    function renderBoard() {
+        const boardContainer = document.getElementById('board');
+        boardContainer.innerHTML = '';
+        const sel = selectedCellIndex;
+        const selValue = sel !== null ? userBoard[sel] : 0;
+
+        for (let i = 0; i < 81; i++) {
+            const cell = document.createElement('div');
+            cell.className = `cell flex items-center justify-center text-lg font-extrabold cursor-pointer select-none transition-all duration-150 block-color-${blockOf(i)}`;
+            cell.dataset.index = i;
+
+            const value = userBoard[i];
+            if (value !== 0) {
+                cell.innerText = value;
+                if (initialBoard[i] !== 0) cell.classList.add('text-slate-900', 'font-black');
+                else if (hintCells.has(i)) cell.classList.add('text-amber-600');
+                else cell.classList.add('text-indigo-700');
+            }
+
+            if (value !== 0 && !isLocked(i) && value !== solutionBoard[i]) {
+                cell.classList.add('cell-error');
+            }
+
+            if (sel === i) {
+                cell.classList.add('cell-selected');
+            } else if (selValue !== 0 && value === selValue) {
+                cell.classList.add('cell-same-num');
+            } else if (sel !== null && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel) || blockOf(i) === blockOf(sel))) {
+                cell.classList.add('cell-peer');
+            }
+
+            cell.onclick = () => selectCell(i);
+            boardContainer.appendChild(cell);
+        }
+        updateNumpad();
+    }
+
+    // Grise les chiffres déjà placés correctement 9 fois
+    function updateNumpad() {
+        const counts = Array(10).fill(0);
+        for (let i = 0; i < 81; i++) if (userBoard[i] === solutionBoard[i]) counts[userBoard[i]]++;
+        document.querySelectorAll('#numpad button').forEach(b => {
+            b.disabled = counts[+b.dataset.num] >= 9;
+        });
+    }
+
+    // ---------- Actions ----------
+    function selectCell(index) {
+        selectedCellIndex = index;
+        renderBoard();
+    }
+
+    function inputNumber(num) {
+        if (solved) return;
+        if (selectedCellIndex === null) { showToast("Choisissez d'abord une case !"); return; }
+        if (isLocked(selectedCellIndex)) { showToast("Ce chiffre ne peut pas être modifié !"); return; }
+
+        userBoard[selectedCellIndex] = num;
+        renderBoard();
+        save();
+        checkGameCompletion();
+    }
+
+    function eraseCell() {
+        if (solved) return;
+        if (selectedCellIndex === null) { showToast("Choisissez une case à effacer !"); return; }
+        if (isLocked(selectedCellIndex)) { showToast("Ce chiffre ne peut pas être effacé !"); return; }
+
+        userBoard[selectedCellIndex] = 0;
+        renderBoard();
+        save();
+    }
+
+    function useHint() {
+        if (solved) return;
+        if (selectedCellIndex === null) { showToast("Choisissez une case vide pour l'indice !"); return; }
+        if (userBoard[selectedCellIndex] === solutionBoard[selectedCellIndex]) { showToast("Cette case est déjà juste !"); return; }
+        if (hints <= 0) {
+            showToast("Plus d'indices ! Passez à la boutique.");
+            openStore();
+            return;
+        }
+
+        hints--;
+        userBoard[selectedCellIndex] = solutionBoard[selectedCellIndex];
+        hintCells.add(selectedCellIndex);
+        refreshHud();
+        renderBoard();
+        save();
+        showToast("Indice appliqué !");
+        checkGameCompletion();
+    }
+
+    function resetCurrentLevel() {
+        if (solved) return;
+        // Les indices achetés restent acquis
+        userBoard = initialBoard.map((v, i) => hintCells.has(i) ? solutionBoard[i] : v);
+        selectedCellIndex = null;
+        renderBoard();
+        save();
+        showToast("Grille remise à zéro !");
+    }
+
+    function checkGameCompletion() {
+        for (let i = 0; i < 81; i++) {
+            if (userBoard[i] !== solutionBoard[i]) return;
+        }
+
+        solved = true;
+        clearInterval(timerInterval);
+        const rewardCoins = 50 + currentLevel * 10;
+        coins += rewardCoins;
+        refreshHud();
+        save();
+
+        document.getElementById('victory-time').innerText = document.getElementById('timer').innerText;
+        document.getElementById('victory-reward').innerHTML = `<i class="fa-solid fa-coins"></i> +${rewardCoins}`;
+        document.getElementById('victory-modal').classList.remove('hidden');
+    }
+
+    function nextLevel() {
+        document.getElementById('victory-modal').classList.add('hidden');
+        currentLevel++;
+        startLevel(currentLevel);
+    }
+
+    // ---------- Clavier ----------
+    function onKey(e) {
+        if (!document.getElementById('store-modal').classList.contains('hidden')) {
+            if (e.key === 'Escape') closeStore();
+            return;
+        }
+        if (!document.getElementById('victory-modal').classList.contains('hidden')) {
+            if (e.key === 'Enter') nextLevel();
+            return;
+        }
+        if (/^[1-9]$/.test(e.key)) { inputNumber(+e.key); return; }
+        if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { eraseCell(); return; }
+
+        const moves = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 };
+        if (e.key in moves) {
+            e.preventDefault();
+            if (selectedCellIndex === null) { selectCell(40); return; }
+            const r = rowOf(selectedCellIndex), c = colOf(selectedCellIndex);
+            const nr = (r + (e.key === 'ArrowDown') - (e.key === 'ArrowUp') + 9) % 9;
+            const nc = (c + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft') + 9) % 9;
+            selectCell(nr * 9 + nc);
+        }
+    }
+
+    // ---------- Boutique ----------
+    function openStore() { document.getElementById('store-modal').classList.remove('hidden'); }
+    function closeStore() { document.getElementById('store-modal').classList.add('hidden'); }
+
+    function spend(cost) {
+        if (coins < cost) { showToast("Pas assez de pièces !"); return false; }
+        coins -= cost;
+        return true;
+    }
+
+    function buyHints(amount, cost) {
+        if (!spend(cost)) return;
+        hints += amount;
+        refreshHud();
+        save();
+        showToast(`${amount} indices achetés !`);
+    }
+
+    function buyMysteryBox(cost) {
+        if (!spend(cost)) return;
+        const reward = Math.floor(Math.random() * 7) + 2; // 2 à 8
+        hints += reward;
+        refreshHud();
+        save();
+        showToast(`Cadeau mystère : ${reward} indices gagnés ! 🎉`);
+    }
+
+    function claimDemoCoins(amount) {
+        coins += amount;
+        refreshHud();
+        save();
+        showToast(`${amount} pièces ajoutées (démo, sans paiement).`);
+        closeStore();
+    }
+
+    // ---------- Notification ----------
+    let toastTimer = null;
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').innerText = msg;
+        toast.classList.remove('opacity-0', 'pointer-events-none');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2000);
+    }
+</script>
+</body>
+</html>
