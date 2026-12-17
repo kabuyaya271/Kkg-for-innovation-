@@ -30,9 +30,16 @@
           <div class="etape"><b>1</b><h2>Vos coordonnées</h2></div>
           <fieldset><legend class="legende">Langue</legend>
             <div class="choix" id="langues"></div></fieldset>
-          <div class="champ"><label for="tel">Numéro de téléphone</label>
+          <fieldset><legend class="legende">Me connecter avec</legend><div class="choix">
+            <label><input type="radio" name="mode" value="tel" checked>Mon téléphone</label>
+            <label><input type="radio" name="mode" value="compteur">Mon n° de compteur</label></div></fieldset>
+          <div class="champ" id="champ-tel"><label for="tel">Numéro de téléphone</label>
             <div class="prefixe"><span>+243</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="81 234 5678"></div>
-            <span class="aide">Démonstration : n'importe quel numéro à 9 chiffres.</span></div>
+            <span class="aide">Démonstration : 81 234 5678 est un abonné.</span></div>
+          <div class="champ masque" id="champ-compteur"><label for="compteur">Numéro de compteur</label>
+            <input id="compteur" inputmode="numeric" autocomplete="off" placeholder="04-118-0000" maxlength="11">
+            <span class="aide">Il est inscrit sur la face avant du compteur.</span></div>
+          <p id="reconnu" role="status" class="aide"></p>
           <p id="msg1" role="status"></p>
           <button class="btn plein" type="submit">Recevoir un code par SMS</button>
         </form>
@@ -126,6 +133,7 @@
 <script type="module">
 import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, dernieresConnexions, masquer, ARCS } from './js/commun.js';
 import { LANGUES, OPERATEURS, ZONES, zoneNom } from './js/config.js';
+import { ABONNES, parTelephone, parCompteur } from './js/abonnes.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
 
@@ -134,12 +142,45 @@ $('#operateurs').innerHTML = OPERATEURS.map((o, i) => `<label><input type="radio
 $('#b-zone').innerHTML = ZONES.map((z) => `<option value="${z.id}">${esc(z.nom)}</option>`).join('');
 const lireCode = casesCode($('#code'));
 let numero = null;
+let abonne = null;
+
+// Reconnaissance de l'abonné dans la base, sans jamais afficher de nom avant la vérification du code.
+const mode = () => $('input[name=mode]:checked').value;
+$$('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
+  $('#champ-tel').classList.toggle('masque', mode() !== 'tel');
+  $('#champ-compteur').classList.toggle('masque', mode() !== 'compteur');
+  $('#reconnu').textContent = ''; $('#msg1').textContent = '';
+}));
+function identifier() {
+  const r = $('#reconnu');
+  if (mode() === 'tel') {
+    const n = $('#tel').value.replace(/\D/g, '');
+    if (n.length !== 9) { r.className = 'aide'; r.textContent = ''; return null; }
+    const a = parTelephone('+243' + n);
+    r.className = a ? 'note ok' : 'note alerte';
+    r.textContent = a ? 'Numéro reconnu.' : "Ce numéro n'est lié à aucun abonnement. Vérifiez-le, ou utilisez votre numéro de compteur.";
+    return a;
+  }
+  const n = $('#compteur').value.replace(/\D/g, '');
+  if (n.length !== 9) { r.className = 'aide'; r.textContent = n.length ? `${9 - n.length} chiffre(s) manquant(s).` : ''; return null; }
+  const t = parCompteur(n);
+  r.className = t ? 'note ok' : 'note alerte';
+  r.textContent = t ? `Compteur reconnu. Le code sera envoyé au numéro enregistré ${masquer(t.abonne.telephone)}.` : 'Compteur introuvable. Vérifiez le numéro sur votre compteur ou appelez le centre d’appels.';
+  return t && t.abonne;
+}
+$('#tel').addEventListener('input', identifier);
+$('#compteur').addEventListener('input', (e) => {
+  // Mise en forme automatique : 04-118-2273
+  const d = e.target.value.replace(/\D/g, '').slice(0, 9);
+  e.target.value = [d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join('-');
+  identifier();
+});
 
 $('#etape1').addEventListener('submit', (e) => {
   e.preventDefault();
-  const n = $('#tel').value.replace(/\D/g, '');
-  if (n.length !== 9) { $('#msg1').className = 'erreur'; $('#msg1').textContent = 'Saisissez les 9 chiffres après +243.'; return; }
-  numero = '+243' + n;
+  abonne = identifier();
+  if (!abonne) { $('#msg1').className = 'erreur'; $('#msg1').textContent = mode() === 'tel' ? 'Saisissez un numéro à 9 chiffres lié à un abonnement.' : 'Saisissez les 9 chiffres d’un compteur reconnu.'; return; }
+  numero = abonne.telephone;
   $('#msg1').textContent = '';
   envoyerCode(numero, $('#msg2'));
   $('#btn2').disabled = false;
@@ -155,29 +196,29 @@ $('#etape2').addEventListener('submit', (e) => {
   }
   const langue = $('input[name=langue]:checked').value;
   noter({ compte: numero, espace: 'client', resultat: 'réussie', detail: `code SMS · canal web · ${langue}` });
-  session.ouvrir('client', { compte: numero, langue });
+  session.ouvrir('client', { compte: numero, abonne: abonne.id, langue });
   ouvrirEspace();
 });
 
-// ---- Données de démonstration du client ----
+// ---- Compteurs de l'abonné (base) et achats (navigateur, démonstration) ----
+const abonneSession = () => ABONNES.find((a) => a.id === (session.lire('client') || {}).abonne);
 function donnees() {
-  const cle = 'enk-client-' + session.lire('client').compte;
-  let d = JSON.parse(localStorage.getItem(cle) || 'null');
-  if (!d) {
-    d = { compteurs: [
-      { id: '04-118-2273', nom: 'Maison', zone: 'butembo', quartier: 'Kimemi', solde: 42.5 },
-      { id: '04-118-5590', nom: 'Boutique', zone: 'butembo', quartier: 'Vulamba', solde: 8.0 } ], achats: [], actif: 0 };
-    localStorage.setItem(cle, JSON.stringify(d));
-  }
-  d.sauver = () => { const { sauver, ...x } = d; localStorage.setItem(cle, JSON.stringify(x)); };
+  const a = abonneSession();
+  const cle = 'enk-client-' + a.id;
+  const sauve = JSON.parse(localStorage.getItem(cle) || '{"achats":[],"actif":0}');
+  const d = { ...sauve, compteurs: a.compteurs.map((c) => ({ ...c, zone: a.zone, quartier: a.quartier })) };
+  if (d.actif >= d.compteurs.length) d.actif = 0;
+  d.sauver = () => localStorage.setItem(cle, JSON.stringify({ achats: d.achats, actif: d.actif }));
   return d;
 }
 
 function ouvrirEspace() {
   const s = session.lire('client');
+  const a = abonneSession();
+  if (!a) { sessionStorage.removeItem('enk-client'); return; }
   $('#vue-connexion').classList.add('masque');
   $('#vue-espace').classList.remove('masque');
-  $('#nom-client').textContent = 'Client ENK (démo)';
+  $('#nom-client').textContent = a.nom;
   $('#tel-client').textContent = masquer(s.compte);
   afficher('accueil');
 }

@@ -66,8 +66,9 @@
   </div>
 </main>
 <script type="module">
-import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, journal, dernieresConnexions, ARCS } from './js/commun.js';
+import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, journal, dernieresConnexions, masquer, ARCS } from './js/commun.js';
 import { EMPLOYES_DEMO, POSTES, MODULES, NIVEAUX, zoneNom } from './js/config.js';
+import { rechercher } from './js/abonnes.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
 const lireCode = casesCode($('#code'));
@@ -174,6 +175,22 @@ const VUES = {
       ${visibles.map((o) => `<tr><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]}</td><td>${niveau('interventions') >= 2 ? `<button class="btn lien" type="button" data-cloture="${o[0]}">Clôturer</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4">Aucun ordre de travail dans votre zone.</td></tr>'}
       </tbody></table></div><p class="aide">Ordres fictifs. Sur le téléphone de terrain, seuls les ordres du jour sont gardés, et ils s'effacent à la clôture.</p>`;
   },
+  clients({ emp, poste, niveau }) {
+    const zones = zonesAutorisees(emp, poste);
+    return `<h1>Dossiers clients</h1>
+      <p>Votre niveau : ${pastilleNiveau(niveau('clients'))} · abonnés de ${zones ? esc(zones.map(zoneNom).join(', ')) : 'toutes les zones'}</p>
+      <div class="carte" style="max-width:760px">
+        <label class="legende" for="recherche-client">Rechercher un abonné</label>
+        <div class="recherche">
+          <input id="recherche-client" type="search" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" autocomplete="off"
+            placeholder="Nom, n° de client, de compteur ou de téléphone">
+          <ul id="suggestions" role="listbox" class="suggestions masque"></ul>
+        </div>
+        <p class="aide" id="aide-recherche">Tapez au moins 2 lettres, ou 3 chiffres d'un compteur ou d'un téléphone.</p>
+      </div>
+      <div id="fiche-client"></div>
+      <p class="aide">Abonnés fictifs. Chaque dossier ouvert est enregistré dans le journal de connexion.</p>`;
+  },
   tableaux() {
     return `<h1>Tableaux de bord</h1><div class="note info">Lecture seule. Les chiffres viendront des systèmes d'exploitation ; aucune commande ne repart vers les centrales ou le réseau.</div>
       <div class="grille">${['Production du jour', 'Pannes ouvertes', 'Taux de recouvrement', 'Clients raccordés'].map((t) => `<div class="carte"><span class="aide">${t}</span><div class="chiffre">[—]</div></div>`).join('')}</div>`;
@@ -201,6 +218,62 @@ function afficher(vue) {
     if (!$('#du').value || !$('#au').value || $('#au').value < $('#du').value) { m.className = 'erreur'; m.textContent = 'Choisissez une date de début et une date de fin valides.'; return; }
     m.className = 'note ok'; m.textContent = 'Demande envoyée à votre responsable.'; });
   $$('[data-cloture]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelector('td:last-child').innerHTML = '<span class="pastille ok">Clôturé</span>'; }));
+  if (vue === 'clients') initRecherche(ctx);
+}
+
+// Périmètre géographique de la recherche : toutes les zones pour la direction, sinon la zone de l'agent.
+function zonesAutorisees(emp, poste) {
+  return ['Tous les sites', 'Sa direction'].includes(poste.perimetre) ? null : [emp.zone];
+}
+
+// Recherche au fil de la frappe : la liste se resserre à chaque lettre tapée.
+function initRecherche({ emp, poste }) {
+  const champ = $('#recherche-client'), liste = $('#suggestions'), aide = $('#aide-recherche');
+  const zones = zonesAutorisees(emp, poste);
+  let resultats = [], actif = -1;
+  const surligner = (texte, q) => {
+    const t = esc(texte);
+    if (!q) return t;
+    const i = texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(q.toLowerCase());
+    return i < 0 ? t : esc(texte.slice(0, i)) + '<mark>' + esc(texte.slice(i, i + q.length)) + '</mark>' + esc(texte.slice(i + q.length));
+  };
+  const fermer = () => { liste.classList.add('masque'); champ.setAttribute('aria-expanded', 'false'); actif = -1; };
+  const rendre = () => {
+    const q = champ.value.trim();
+    resultats = rechercher(q, zones);
+    if (q.length < 2) { fermer(); aide.textContent = "Tapez au moins 2 lettres, ou 3 chiffres d'un compteur ou d'un téléphone."; return; }
+    aide.textContent = resultats.length ? `${resultats.length} abonné(s) affiché(s)${resultats.length === 8 ? ' (8 premiers : précisez la recherche)' : ''}.` : 'Aucun abonné ne correspond dans votre périmètre.';
+    liste.innerHTML = resultats.map((a, i) => `<li role="option" id="opt-${i}" aria-selected="${i === actif}" data-i="${i}">
+      <strong>${surligner(a.nom, q)}</strong><span>${surligner(a.id, q)} · ${a.compteurs.map((c) => surligner(c.id, q)).join(', ')} · ${esc(a.quartier)}, ${esc(zoneNom(a.zone))}</span></li>`).join('');
+    liste.classList.toggle('masque', !resultats.length);
+    champ.setAttribute('aria-expanded', String(!!resultats.length));
+    champ.setAttribute('aria-activedescendant', actif >= 0 ? 'opt-' + actif : '');
+    $$('li', liste).forEach((li) => li.addEventListener('mousedown', (e) => { e.preventDefault(); ouvrirFiche(resultats[+li.dataset.i]); }));
+  };
+  const ouvrirFiche = (a) => {
+    fermer(); champ.value = a.nom;
+    noter({ compte: emp.id, espace: 'employes', resultat: 'dossier client ouvert', detail: a.id });
+    $('#fiche-client').innerHTML = `<div class="carte"><h2>${esc(a.nom)}</h2>
+      <p class="aide" style="margin-top:0">${esc(a.id)} · ${esc(a.quartier)}, ${esc(zoneNom(a.zone))}</p>
+      <p>Téléphone : <span id="tel-fiche">${esc(masquer(a.telephone))}</span> <button class="btn lien" type="button" id="voir-tel">Afficher</button></p>
+      <div class="tableau"><table><thead><tr><th>Compteur</th><th>Usage</th><th>Crédit restant</th></tr></thead><tbody>
+      ${a.compteurs.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.nom)}</td><td>${c.solde.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+    $('#voir-tel').addEventListener('click', (e) => {
+      noter({ compte: emp.id, espace: 'employes', resultat: 'téléphone client affiché', detail: a.id });
+      $('#tel-fiche').textContent = a.telephone; e.target.remove();
+    });
+  };
+  champ.addEventListener('input', () => { actif = -1; rendre(); });
+  champ.addEventListener('keydown', (e) => {
+    if (!resultats.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); actif = (actif + 1) % resultats.length; rendre(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); actif = (actif - 1 + resultats.length) % resultats.length; rendre(); }
+    else if (e.key === 'Enter' && actif >= 0) { e.preventDefault(); ouvrirFiche(resultats[actif]); }
+    else if (e.key === 'Escape') fermer();
+  });
+  champ.addEventListener('blur', () => setTimeout(fermer, 100));
+  champ.focus();
 }
 
 if (session.lire('employes')) ouvrir();

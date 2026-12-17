@@ -12,6 +12,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 | `confidentialite.html` | Résumé des trois politiques de confidentialité |
 
 - `js/config.js` : coordonnées, zones, matrice des habilitations par poste, comptes de démonstration.
+- `js/abonnes.js` : base des abonnés de démonstration (120 abonnés fictifs) et recherche au fil de la frappe.
 - `js/commun.js` : en-tête, pied de page, codes à usage unique simulés, sessions, journal de connexion.
 
 ## Démonstration
@@ -19,6 +20,8 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - Les codes de vérification s'affichent à l'écran au lieu d'être envoyés par SMS.
 - Comptes employés : `EMP-0101` (direction), `EMP-0412` (clientèle), `EMP-0520` (technicien),
   `EMP-0633` (RH), `EMP-0007` (sécurité). Mot de passe : `demo`.
+- Espace client : `81 234 5678` est un abonné de démonstration ; on peut aussi se connecter avec un numéro de compteur. Aucun nom n'est affiché avant la vérification du code.
+- Intranet, module « Dossiers clients » : recherche au fil de la frappe (nom, n° de client, de compteur ou de téléphone), limitée à la zone de l'agent ; chaque dossier ouvert est journalisé.
 - Un appareil personnel, ou une connexion hors du bureau sans VPN, ferme les modules sensibles.
 - Données, offres, pannes et personnes : fictives. Tout est stocké dans le navigateur.
 
@@ -26,4 +29,5 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 
 - Faire confirmer par ENK les adresses et numéros de `js/config.js` (`verifie: false`) : ils viennent d'une recherche par assistant IA.
 - Compléter les champs entre crochets (tarif, adresse du siège, chiffres des tableaux de bord).
+- La base des abonnés doit rester sur le serveur : le navigateur ne reçoit que la réponse à une recherche autorisée, jamais la liste complète.
 - Remplacer la simulation par un vrai serveur : envoi de SMS, comptes, base de données, paiement mobile money.

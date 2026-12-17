@@ -110,6 +110,15 @@ th{font-size:13px;color:var(--gris);font-weight:600}
 .contenu h1{font-size:28px;margin:0}
 .chiffre{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--encre)}
 
+/* Recherche au fil de la frappe */
+.recherche{position:relative;margin-top:6px}
+.recherche input{width:100%;min-height:48px;border:1px solid var(--bord-champ);border-radius:10px;padding:10px 14px;font:inherit;font-size:15px}
+.suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:10;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid var(--bord-champ);border-radius:10px;box-shadow:0 8px 24px rgba(15,27,45,.12);max-height:360px;overflow-y:auto}
+.suggestions li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;cursor:pointer}
+.suggestions li span{font-size:13px;color:var(--gris)}
+.suggestions li:hover,.suggestions li[aria-selected="true"]{background:var(--bleu-pale)}
+mark{background:#FFE58A;color:inherit;border-radius:2px;padding:0 1px}
+
 /* Code de recharge */
 .jeton-boite{border:2px solid var(--ok);background:var(--ok-pale);border-radius:14px;padding:18px}
 .jeton{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
