@@ -184,6 +184,10 @@ export const TARIF_DEFAUT = {
   operateurs: { 'M-Pesa': null, 'Orange Money': null, 'Airtel Money': null },
   maj: '2026-12-17',
 };
+// Bordereau de recharge : présentation copiée sur le ticket ENK (système CashPower).
+// SGC (groupe d'alimentation), TI (indice tarifaire) et KRN (révision de clé) sont propres à chaque
+// compteur : valeurs du ticket modèle en démonstration, à lire dans la base des compteurs en service réel.
+export const BORDEREAU = { sgc: '600601', ti: '01', krn: '2', systeme: 'CASHPOWER', tarifCourt: 'Menage Mono' };
 
 
 // ---- Demandes d'abonnement et service client ----

@@ -161,7 +161,7 @@
 </main>
 <script type="module">
 import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, dernieresConnexions, masquer, ARCS } from './js/commun.js';
-import { LANGUES, OPERATEURS, ZONES, zoneNom } from './js/config.js';
+import { LANGUES, OPERATEURS, ZONES, zoneNom, BORDEREAU } from './js/config.js';
 import { tarif, calculer, conseil, fmtUsd, fmtCdf, fmtKwh, fmtTaux, fmtPrix, fmtPct } from './js/tarif.js';
 import { ABONNES, parTelephone, parCompteur, rattacher, EXEMPLES } from './js/abonnes.js';
 habiller();
@@ -288,23 +288,41 @@ function ouvrirEspace() {
 function compteurActif(d) { return d.compteurs[d.actif]; }
 
 // Montant d'un achat : en dollars, avec les francs payés s'il y a eu conversion (anciens achats : en FC).
-// Reçu au format des tickets ENK (CashPower) : montant encaissé TTC, unités, tarif, TVA, arriérés.
+// Bordereau de recharge imité du ticket ENK (CashPower) : texte à chasse fixe, comme une imprimante thermique.
 const n2 = (x) => x.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function recuHtml(a, c) {
-  const dt = new Date(a.date);
-  const L = (g, dr = '') => `<div><span>${g}</span><span>${dr}</span></div>`;
-  return `<div class="recu" aria-label="Reçu de recharge">
-    <p class="recu-tete">ENK<br><span>Énergie du Nord-Kivu</span></p>
-    ${L(dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }), dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))}<hr>
-    ${L('N° de reçu', esc(a.recu || '—'))}${L('N° du compteur', esc(c.id))}<p class="recu-nom">${esc(abonneSession()?.nom || '')}</p><p>${esc(c.nom)} · ${esc(c.quartier || '')}</p><hr>
-    <p class="recu-titre">Crédit d'électricité</p>${L('Numéro jeton', a.numJeton || 1)}
-    <p class="recu-jeton">${esc(a.jeton)}</p><hr>
-    ${L('Montant encaissé', esc(montantAchat(a)))}${a.devise === 'CDF' ? L('Converti au taux ENK', esc(fmtUsd(a.usd))) : ''}
-    ${L('Total unités', esc(fmtKwh(a.kwh)))}${L('Valeur totale', n2(a.usd) + ' $')}<hr>
-    ${L(`Tarif ${esc(a.categorie || '')} @ ${n2(a.prixKwh)}/kWh`, a.ht != null ? n2(a.ht) : '—')}
-    ${L(`TVA @ ${esc(fmtPct(a.tauxTva || 0))}`, a.tva != null ? n2(a.tva) : '—')}<hr>
-    ${L('Arriérés en suspens', '0,00 $')}<hr>
-    ${L('Payé avec', esc(a.operateur))}<p class="recu-pied">Démonstration · reçu non valable</p></div>`;
+  const W = 32, dt = new Date(a.date), B = BORDEREAU;
+  const ligne = (g, d = '') => g + ' '.repeat(Math.max(1, W - g.length - String(d).length)) + d;
+  const centre = (x) => ' '.repeat(Math.max(0, Math.floor((W - x.length) / 2))) + x;
+  const tiret = (n = 27) => '-'.repeat(n);
+  const etoile = (x = '') => '*' + centre(x).slice(1).padEnd(W - 2) + '*';
+  const g = a.jeton.split(' ');
+  const L = [
+    centre('ENK'), centre('---'),
+    ligne(dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }), dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '   '),
+    tiret(),
+    `No de Reçu. :  ${a.recu || '—'}`,
+    `No du Compteur. : ${c.id.replace(/\D/g, '')}`,
+    (abonneSession()?.nom || '').toUpperCase(),
+    `${c.quartier || ''}-${c.nom}`, '',
+    '  ' + tiret(24), centre("Crédit d'électricité"), '  ' + tiret(18),
+    ligne('Numéro Jeton :', String(a.numJeton || 1) + '    '),
+    '*'.repeat(W), etoile(), etoile(g.slice(0, 3).join(' ')), etoile(g.slice(3).join(' ')), etoile(), '*'.repeat(W),
+    a.transaction || '—', tiret(),
+    'SGC :     TI :     KRN :', `${(a.sgc || B.sgc).padEnd(10)}${(a.ti || B.ti).padEnd(9)}${a.krn || B.krn}`, tiret(),
+    ligne('Montant encaissé :', n2(a.usd) + ' $'),
+    ...(a.devise === 'CDF' ? [ligne('Payé en francs :', `${Math.round(a.montant).toLocaleString('fr-FR')} FC`), ligne('Taux ENK :', `${Math.round(a.taux).toLocaleString('fr-FR')} FC = 1 $`)] : []),
+    ligne('Total Unités :', fmtKwh(a.kwh)),
+    ligne('Valeur Totale :', n2(a.usd) + ' $'), tiret(),
+    ligne(`Tarif ${B.tarifCourt} >0,0kWh`, a.ht != null ? n2(a.ht) : '—'),
+    `>0,0kWh @ ${(a.prixKwh || 0).toFixed(2)}/kWh`,
+    ligne('TVA', a.tva != null ? n2(a.tva) : '—'), `@ ${((a.tauxTva || 0) * 100).toFixed(1)}%`, tiret(),
+    'Arriérés en Suspens :', ligne('Dettes', '0,00'), ligne('Total :', '0,00 $'), tiret(),
+    ligne('Opérateur :', a.operateur.toUpperCase()),
+    centre(B.systeme.split('').join(' ')), centre(tiret(17)), '',
+    centre('DÉMONSTRATION'), centre('BORDEREAU NON VALABLE'),
+  ];
+  return `<pre class="recu" aria-label="Bordereau de recharge">${esc(L.join('\n'))}</pre>`;
 }
 const montantAchat = (a) => a.usd == null ? `${a.montant.toLocaleString('fr-FR')} FC`
   : a.devise === 'CDF' ? `${fmtUsd(a.usd)} (${fmtCdf(a.montant)})` : fmtUsd(a.usd);
@@ -389,7 +407,8 @@ $('#form-credit').addEventListener('submit', (e) => {
   const jeton = Array.from({ length: 20 }, () => Math.floor(Math.random() * 10)).join('').replace(/(\d{4})(?=\d)/g, '$1 ');
   const numJeton = d.achats.filter((a) => a.compteur === c.id).length + 1;
   const recu = `${String(Math.floor(Math.random() * 90000) + 10000)}/${String(Date.now()).slice(-6)}`;
-  d.achats.unshift({ compteur: c.id, montant, devise: devise(), usd: calc.usd, ht: calc.ht, tva: calc.tva, tauxTva: t.tva, categorie: t.categorie, taux: t.tauxEnk, prixKwh: t.prixKwhUsd, kwh: calc.kwh, operateur: operateur(), jeton, numJeton, recu, date: new Date().toISOString() });
+  const transaction = `${String(Math.floor(Math.random() * 9e7) + 1e7)}/${String(Math.floor(Math.random() * 9e6) + 1e6)}`;
+  d.achats.unshift({ compteur: c.id, montant, devise: devise(), usd: calc.usd, ht: calc.ht, tva: calc.tva, tauxTva: t.tva, categorie: t.categorie, taux: t.tauxEnk, prixKwh: t.prixKwhUsd, kwh: calc.kwh, operateur: operateur(), jeton, numJeton, recu, transaction, sgc: BORDEREAU.sgc, ti: BORDEREAU.ti, krn: BORDEREAU.krn, date: new Date().toISOString() });
   d.sauver();
   msg.className = '';
   msg.innerHTML = `<div class="jeton-boite">
@@ -399,8 +418,8 @@ $('#form-credit').addEventListener('submit', (e) => {
     <button class="btn clair" type="button" id="copier-jeton">Copier le code</button>
     <ol style="margin:12px 0 0;padding-left:20px;font-size:14px"><li>Tapez les 20 chiffres sur le clavier du compteur.</li><li>Validez avec la touche Entrée (#).</li><li>Le compteur affiche les kWh ajoutés.</li></ol>
     <p class="aide" style="margin:8px 0 0">Le code reste dans l'historique de votre compteur. Tarif appliqué : ${esc(fmtPrix(t))}${devise() === 'CDF' ? ` ; taux ENK : ${esc(fmtTaux(t.tauxEnk))}` : ''}.</p>
-    <details class="recu-details"><summary>Voir le reçu</summary>${recuHtml(d.achats[0], c)}
-      <button class="btn clair" type="button" id="imprimer-recu">Imprimer le reçu</button></details></div>`;
+    <details class="recu-details"><summary>Voir le bordereau</summary>${recuHtml(d.achats[0], c)}
+      <button class="btn clair" type="button" id="imprimer-recu">Imprimer le bordereau</button></details></div>`;
   $('#imprimer-recu').addEventListener('click', () => window.print());
   $('#copier-jeton').addEventListener('click', async (ev) => {
     try { await navigator.clipboard.writeText(jeton.replace(/ /g, '')); ev.target.textContent = 'Code copié'; } catch { ev.target.textContent = 'Copie impossible : recopiez le code'; }
