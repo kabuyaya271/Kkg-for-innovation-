@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service client — Énergie du Nord-Kivu</title>
+<meta name="description" content="Une question, une préoccupation, une suggestion ? Écrivez au service client d'ENK et suivez la réponse en ligne.">
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+</head>
+<body>
+<main>
+  <header class="page-tete">
+    <div class="conteneur">
+      <p class="badge">À votre écoute</p>
+      <h1>Service client</h1>
+      <p>Une question, une préoccupation, une suggestion ou un remerciement ? Écrivez-nous : chaque message reçoit une référence et une réponse dans un délai annoncé.</p>
+      <div class="actions"><a class="btn or" href="#ecrire">Écrire au service client</a><a class="btn clair" href="#suivi">Suivre ma requête</a></div>
+    </div>
+  </header>
+
+  <div class="conteneur">
+    <div class="note alerte urgence" role="note">
+      <strong>Danger immédiat (câble tombé, incendie, personne électrocutée) :</strong> éloignez-vous et appelez tout de suite
+      <span id="numeros-urgence"></span>. Pour une coupure, <a href="index.html#pannes">signalez la panne</a>.
+    </div>
+  </div>
+
+  <section class="conteneur" aria-labelledby="titre-aide">
+    <h2 id="titre-aide">Aide rapide</h2>
+    <div class="faq">
+      <details><summary>Mon code de recharge est refusé par le compteur</summary>
+        <p>Vérifiez que vous tapez les 20 chiffres du bon compteur, sans en oublier, puis validez avec la touche Entrée (#). Le code se retrouve dans l'historique de votre <a href="client.html">espace client</a>. S'il est toujours refusé, écrivez-nous avec la catégorie « Problème de compteur » en indiquant le numéro du compteur.</p></details>
+      <details><summary>J'ai payé mais je n'ai pas reçu de code</summary>
+        <p>Attendez quelques minutes et consultez l'historique de votre espace client. Sans code au bout de 30 minutes, choisissez la catégorie « Crédit payé mais code non reçu » et indiquez l'heure du paiement, le montant et le réseau mobile money. Cette catégorie est traitée en priorité.</p></details>
+      <details><summary>J'ai changé de numéro de téléphone</summary>
+        <p>Dans l'<a href="client.html">espace client</a>, saisissez votre nouveau numéro puis « rattachez ce numéro à votre compteur ». Un agent vérifie votre contrat avant d'accepter le rattachement.</p></details>
+      <details><summary>Puis-je payer en francs congolais ?</summary>
+        <p>Oui. Le kWh est vendu en dollars et les francs sont convertis au taux du bureau de change ENK, affiché sur la page d'achat. Le site vous indique si le bureau de change de votre opérateur mobile money est plus avantageux.</p></details>
+      <details><summary>Comment obtenir un nouveau compteur ou un abonnement ?</summary>
+        <p>Remplissez la <a href="abonnement.html">demande d'abonnement</a>. Un technicien passe sur place, puis vous recevez un devis. Aucun paiement n'est demandé avant le devis.</p></details>
+      <details><summary>Un agent me demande de l'argent ou mon code PIN</summary>
+        <p>ENK ne demande jamais votre code PIN mobile money, et aucun agent ne doit encaisser d'argent liquide hors des canaux officiels. Signalez-le avec la catégorie « Réclamation sur un agent ou un service » : votre message est traité confidentiellement.</p></details>
+    </div>
+  </section>
+
+  <div class="conteneur page-grille" id="ecrire">
+    <form id="form-req" novalidate>
+      <section class="carte bloc">
+        <div class="etape"><b>1</b><h2>Votre message</h2></div>
+        <div class="champ"><label for="categorie">Catégorie</label><select id="categorie"></select>
+          <span class="aide" id="aide-categorie"></span></div>
+        <div class="champ"><label for="objet">Objet</label><input id="objet" maxlength="120" placeholder="En quelques mots"></div>
+        <div class="grille deux">
+          <div class="champ"><label for="zone">Zone</label><select id="zone"></select></div>
+          <div class="champ"><label for="compteur">N° de compteur <span class="aide">(facultatif)</span></label><input id="compteur" inputmode="numeric" maxlength="11" placeholder="04-118-0000"></div>
+        </div>
+        <div class="champ"><label for="message">Message</label><textarea id="message" maxlength="2000" rows="6" placeholder="Décrivez la situation : quoi, où, depuis quand"></textarea>
+          <span class="aide"><span id="compte-car">0</span> / 2000 caractères. N'écrivez jamais votre code PIN ni un mot de passe.</span></div>
+        <div class="champ"><label for="photo">Photo ou document <span class="aide">(facultatif, 5 Mo au plus)</span></label><input id="photo" type="file" accept="image/*,application/pdf"></div>
+      </section>
+
+      <section class="carte bloc">
+        <div class="etape"><b>2</b><h2>Pour vous répondre</h2></div>
+        <label class="case masque" id="case-anonyme"><input type="checkbox" id="anonyme">Rester anonyme (vous suivrez la requête avec un code secret, sans réponse par téléphone)</label>
+        <div id="bloc-contact">
+          <div class="champ"><label for="nom">Nom</label><input id="nom" autocomplete="name"></div>
+          <div class="champ"><label for="tel">Téléphone</label>
+            <div class="prefixe"><span>+243</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="81 234 5678"></div></div>
+          <div id="verif-tel" class="verif"></div>
+          <fieldset><legend class="legende">Je préfère une réponse</legend><div class="choix">
+            <label><input type="radio" name="canal" value="Par SMS" checked>Par SMS</label>
+            <label><input type="radio" name="canal" value="Par appel">Par appel</label>
+            <label><input type="radio" name="canal" value="En ligne seulement">En ligne seulement</label></div></fieldset>
+        </div>
+        <label class="case"><input type="checkbox" id="consent"><span>J'accepte qu'ENK utilise ces informations pour traiter ma requête (<a href="confidentialite.html#guichet">politique de confidentialité</a>).</span></label>
+        <p id="msg-req" role="status"></p>
+        <button class="btn plein" type="submit">Envoyer</button>
+      </section>
+    </form>
+
+    <aside class="cote">
+      <div class="carte">
+        <h2>Nos engagements</h2>
+        <ul class="liste">
+          <li>Une référence pour chaque message</li>
+          <li>Une première réponse dans le délai annoncé pour la catégorie</li>
+          <li>Un seul interlocuteur jusqu'à la solution</li>
+          <li>Vous dites si le problème est réglé avant que la requête soit close</li>
+        </ul>
+        <p class="aide">Délais indicatifs, à confirmer par ENK.</p>
+      </div>
+      <div class="carte">
+        <h2>Nous joindre</h2>
+        <div id="contacts"></div>
+        <p class="aide">Horaires du centre d'appels : [À CONFIRMER].</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="conteneur masque" id="confirmation"></div>
+
+  <section class="conteneur" id="suivi">
+    <div class="carte suivi">
+      <h2>Suivre ma requête</h2>
+      <form id="form-suivi" class="ligne" novalidate>
+        <input id="s-ref" placeholder="Référence (REQ-…)" aria-label="Référence de la requête" autocomplete="off">
+        <input id="s-cle" inputmode="numeric" placeholder="Téléphone ou code secret" aria-label="Téléphone ou code secret de suivi">
+        <button class="btn" type="submit">Voir ma requête</button>
+      </form>
+      <p id="msg-suivi" role="status"></p>
+      <div id="resultat-suivi"></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { habiller, $, $$, esc, dateFr, noter } from './js/commun.js';
+import { ZONES, zoneNom, BUREAUX, CATEGORIES_REQUETE } from './js/config.js';
+import { creerRequete, trouver, modifier, verificationTelephone, fil, telLisible, chiffres } from './js/guichet.js';
+habiller();
+
+const delai = (h) => (h < 24 ? `${h} heures` : `${Math.round(h / 24)} jour${h >= 48 ? 's' : ''}`);
+$('#numeros-urgence').innerHTML = BUREAUX.map((b) => `<a href="tel:${b.telephones[0].replace(/\s/g, '')}">${esc(b.telephones[0])}</a> (${esc(b.ville)})`).join(' ou ');
+$('#contacts').innerHTML = BUREAUX.map((b) => `<p><strong>${esc(b.nom)} — ${esc(b.ville)}</strong><br>${b.telephones.map((t) => `<a href="tel:${t.replace(/\s/g, '')}">${esc(t)}</a>`).join('<br>')}<br><span class="aide">${esc(b.precision)}</span></p>`).join('');
+$('#categorie').innerHTML = CATEGORIES_REQUETE.map((c) => `<option value="${c.id}">${esc(c.nom)}</option>`).join('');
+$('#zone').innerHTML = ZONES.map((z) => `<option value="${z.id}">${esc(z.nom)}</option>`).join('');
+
+const cat = () => CATEGORIES_REQUETE.find((c) => c.id === $('#categorie').value);
+function majCategorie() {
+  const c = cat();
+  $('#aide-categorie').textContent = `${c.aide ? c.aide + '. ' : ''}Première réponse sous ${delai(c.delaiH)}${c.prioritaire ? ', traitée en priorité' : ''}.`;
+  $('#case-anonyme').classList.toggle('masque', !c.anonyme);
+  if (!c.anonyme) $('#anonyme').checked = false;
+  $('#bloc-contact').classList.toggle('masque', $('#anonyme').checked);
+}
+$('#categorie').addEventListener('change', majCategorie);
+$('#anonyme').addEventListener('change', majCategorie);
+majCategorie();
+// Une catégorie peut être choisie depuis un lien : service-client.html?categorie=suggestion
+const pre = new URLSearchParams(location.search).get('categorie');
+if (pre && CATEGORIES_REQUETE.some((c) => c.id === pre)) { $('#categorie').value = pre; majCategorie(); }
+
+$('#compteur').addEventListener('input', (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = [d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join('-'); });
+$('#message').addEventListener('input', (e) => { $('#compte-car').textContent = e.target.value.length; });
+const telVerifie = verificationTelephone($('#verif-tel'), $('#tel'));
+
+$('#form-req').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const msg = $('#msg-req'), anonyme = $('#anonyme').checked;
+  const erreur = (t, champ) => { msg.className = 'erreur'; msg.textContent = t; champ?.focus(); };
+  const photo = $('#photo').files[0];
+  if ($('#objet').value.trim().length < 4) return erreur("Indiquez l'objet de votre message.", $('#objet'));
+  if ($('#message').value.trim().length < 15) return erreur('Décrivez la situation en une ou deux phrases.', $('#message'));
+  if (photo && photo.size > 5 * 1024 * 1024) return erreur('La pièce jointe dépasse 5 Mo.', $('#photo'));
+  if ($('#compteur').value && chiffres($('#compteur').value).length !== 9) return erreur('Le numéro de compteur a 9 chiffres.', $('#compteur'));
+  if (!anonyme && $('#nom').value.trim().length < 2) return erreur('Indiquez votre nom.', $('#nom'));
+  if (!anonyme && !telVerifie()) return erreur('Vérifiez votre numéro de téléphone avec le code reçu.', $('#tel'));
+  if (!$('#consent').checked) return erreur('Cochez la case de consentement pour envoyer.');
+  const r = creerRequete({
+    categorie: cat().id, objet: $('#objet').value.trim(), zone: $('#zone').value, compteur: $('#compteur').value,
+    message: $('#message').value.trim(), pieceJointe: photo ? photo.name : null,
+    nom: anonyme ? null : $('#nom').value.trim(), telephone: anonyme ? null : telVerifie(),
+    canal: anonyme ? 'En ligne seulement' : $('input[name=canal]:checked').value,
+  });
+  noter({ compte: r.telephone || 'anonyme', espace: 'service client', resultat: 'requête envoyée', detail: r.ref });
+  $('#ecrire').classList.add('masque');
+  const c = $('#confirmation'); c.classList.remove('masque');
+  c.innerHTML = `<div class="carte confirmation">
+    <p class="badge-ok">Message reçu</p>
+    <h2>Votre référence : <span class="ref">${esc(r.ref)}</span></h2>
+    ${r.codeSuivi ? `<p class="note or">Votre code secret de suivi : <strong class="ref">${esc(r.codeSuivi)}</strong>. Notez-le maintenant : il ne sera plus affiché, et personne chez ENK ne peut le retrouver.</p>`
+      : `<p>Suivez votre requête avec cette référence et votre numéro ${esc(telLisible(r.telephone))}. Réponse ${esc(r.canal.toLowerCase())}.</p>`}
+    <p>Première réponse attendue au plus tard le <strong>${dateFr(r.echeance)}</strong>.</p>
+    <div class="actions"><a class="btn" href="#suivi">Suivre ma requête</a><a class="btn clair" href="service-client.html">Écrire un autre message</a></div></div>`;
+  $('#s-ref').value = r.ref; $('#s-cle').value = r.codeSuivi || telLisible(r.telephone);
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// ---- Suivi : réponses, relance, satisfaction ----
+let enCours = null;
+const pastille = (s) => `<span class="pastille ${s === 'Résolue' || s === 'Close' ? 'ok' : s === 'En attente de votre réponse' ? 'or' : 'bleu'}">${esc(s)}</span>`;
+function afficherSuivi() {
+  const r = trouver(enCours.ref, enCours.cle); if (!r) return;
+  const c = CATEGORIES_REQUETE.find((x) => x.id === r.categorie);
+  $('#resultat-suivi').innerHTML = `<div class="suivi-detail">
+    <p>${pastille(r.statut)} <strong>${esc(r.ref)}</strong> · ${esc(c.nom)} · envoyée le ${dateFr(r.date)}</p>
+    <p><strong>${esc(r.objet)}</strong><br>${esc(r.message).replace(/\n/g, '<br>')}</p>
+    ${r.statut === 'Nouvelle' || r.statut === 'En cours' ? `<p class="aide">Première réponse attendue au plus tard le ${dateFr(r.echeance)}.</p>` : ''}
+    <h3>Échanges</h3>${fil(r)}
+    ${r.statut === 'Résolue' ? `<div class="note ok satisfaction"><p style="margin:0 0 8px"><strong>Le problème est-il réglé ?</strong></p>
+      <div class="choix" role="radiogroup" aria-label="Note de satisfaction">${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="note" value="${n}">${'★'.repeat(n)}</label>`).join('')}</div>
+      <div class="actions"><button class="btn" type="button" id="oui-regle">Oui, clore la requête</button><button class="btn clair" type="button" id="non-regle">Non, ce n'est pas réglé</button></div></div>` : ''}
+    ${r.statut === 'Close' ? `<p class="aide">Requête close le ${dateFr(r.close || r.date)}${r.note ? ` · votre note : ${'★'.repeat(r.note)}` : ''}. Merci.</p>`
+      : `<form id="form-msg" class="saisie" novalidate><label class="sr" for="msg-client">Votre message</label><textarea id="msg-client" rows="2" placeholder="Ajouter une précision ou répondre"></textarea><button class="btn" type="submit">Envoyer</button></form>`}
+  </div>`;
+  $('#form-msg')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const texte = $('#msg-client').value.trim(); if (!texte) return;
+    modifier(r.ref, (x) => { x.messages.push({ de: 'client', texte, date: new Date().toISOString() }); if (x.statut === 'En attente de votre réponse') x.statut = 'En cours'; });
+    afficherSuivi();
+  });
+  $('#oui-regle')?.addEventListener('click', () => {
+    const note = +($('input[name=note]:checked')?.value || 0) || null;
+    modifier(r.ref, (x) => { x.statut = 'Close'; x.close = new Date().toISOString(); x.note = note; x.historique.push({ date: x.close, texte: 'Close par le client', par: 'client' }); });
+    afficherSuivi();
+  });
+  $('#non-regle')?.addEventListener('click', () => {
+    modifier(r.ref, (x) => { x.statut = 'En cours'; x.historique.push({ date: new Date().toISOString(), texte: 'Rouverte par le client', par: 'client' }); x.messages.push({ de: 'client', texte: "Le problème n'est pas réglé.", date: new Date().toISOString() }); });
+    afficherSuivi();
+  });
+}
+$('#form-suivi').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const r = trouver($('#s-ref').value, $('#s-cle').value), msg = $('#msg-suivi');
+  if (!r || !r.ref.startsWith('REQ')) { msg.className = 'erreur'; msg.textContent = 'Aucune requête ne correspond à cette référence et à ce numéro (ou code secret).'; $('#resultat-suivi').innerHTML = ''; return; }
+  msg.textContent = ''; enCours = { ref: r.ref, cle: chiffres($('#s-cle').value) };
+  afficherSuivi();
+});
+window.addEventListener('storage', (e) => { if (e.key === 'enk-guichet' && enCours) afficherSuivi(); });
+</script>
+</body>
+</html>

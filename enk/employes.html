@@ -71,6 +71,7 @@ import { EMPLOYES_DEMO, POSTES, MODULES, NIVEAUX, zoneNom } from './js/config.js
 import { rechercher } from './js/abonnes.js';
 import * as coord from './js/coordination.js';
 import * as dec from './js/decisions.js';
+import * as guichet from './js/guichet-agent.js';
 import { tarif, proposition, historique, proposer, trancher, fmtTaux, fmtPrix } from './js/tarif.js';
 import { OPERATEURS } from './js/config.js';
 habiller();
@@ -106,7 +107,7 @@ $('#etape2').addEventListener('submit', (e) => {
 });
 
 // Accès restreint : appareil personnel, ou hors du bureau sans VPN (document « Habilitations »).
-const SENSIBLES = ['rh', 'finances', 'clients', 'plans', 'journaux'];
+const SENSIBLES = ['rh', 'finances', 'clients', 'plans', 'journaux', 'guichet'];
 function contexte() {
   const s = session.lire('employes');
   const emp = EMPLOYES_DEMO.find((x) => x.id === s.compte);
@@ -131,7 +132,8 @@ function ouvrir() {
   coord.surNavigation(afficher);
   coord.demarrer(emp, s.lieu, majCoordination);
   dec.demarrer(emp, majDecisions);
-  majDecisions();
+  guichet.demarrer(majGuichet);
+  majDecisions(); majGuichet();
   afficher('accueil');
 }
 $('#deconnexion').addEventListener('click', () => { coord.arreter(); session.fermer('employes'); location.reload(); });
@@ -142,6 +144,10 @@ function majCoordination() {
   const b = $('#menu-modules [data-vue="coordination"]');
   if (b) { const n = coord.aTraiter(); b.innerHTML = `Coordination et crise${n ? ` <span class="compte" aria-label="${n} à traiter">${n}</span>` : ''}`; }
   if (vueCourante === 'annuaire') afficher('annuaire');
+}
+function majGuichet() {
+  const b = $('#menu-modules [data-vue="guichet"]');
+  if (b) { const n = guichet.aTraiter(contexte()); b.innerHTML = `Service client et abonnements${n ? ` <span class="compte" aria-label="${n} à traiter">${n}</span>` : ''}`; }
 }
 function majDecisions() {
   const b = $('#menu-modules [data-vue="decisions"]');
@@ -154,7 +160,7 @@ const VUES = {
   accueil({ s, emp, poste, restreint, niveau }) {
     const dern = dernieresConnexions(emp.id, 2)[1];
     return `<h1>Bonjour</h1>
-    ${restreint ? `<div class="note alerte">Accès restreint : ${s.appareil === 'perso' ? 'appareil personnel' : 'connexion hors du bureau sans VPN'}. Les modules sensibles (RH et paie, finances, dossiers clients, plans du réseau, journaux) sont fermés pour cette session.</div>` : ''}
+    ${restreint ? `<div class="note alerte">Accès restreint : ${s.appareil === 'perso' ? 'appareil personnel' : 'connexion hors du bureau sans VPN'}. Les modules sensibles (RH et paie, finances, dossiers clients, plans du réseau, journaux, service client) sont fermés pour cette session.</div>` : ''}
     <div class="grille">
       <div class="carte"><span class="aide">Poste</span><div style="font-weight:700">${esc(poste.nom)}</div></div>
       <div class="carte"><span class="aide">Périmètre</span><div style="font-weight:700">${esc(poste.perimetre)} · ${esc(zoneNom(emp.zone))}</div></div>
@@ -174,6 +180,7 @@ const VUES = {
   },
   coordination: () => coord.conteneur(),
   decisions: () => dec.conteneur(),
+  guichet: () => guichet.conteneur(),
   moi() {
     return `<h1>Mes congés et paie</h1><div class="grille">
       <div class="carte"><span class="aide">Jours de congé restants</span><div class="chiffre">[N]</div></div>
@@ -270,6 +277,7 @@ function afficher(vue) {
   $$('[data-cloture]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelector('td:last-child').innerHTML = '<span class="pastille ok">Clôturé</span>'; }));
   if (vue === 'clients') initRecherche(ctx);
   if (vue === 'coordination') coord.monter();
+  if (vue === 'guichet') guichet.monter(ctx);
   const ft = $('#form-tarif');
   if (ft) ft.addEventListener('submit', (e) => {
     e.preventDefault();

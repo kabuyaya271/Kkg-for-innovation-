@@ -36,22 +36,23 @@ export const MODULES = [
   { id: 'tableaux', nom: 'Tableaux de bord' },
   { id: 'plans', nom: 'Plans du réseau' },
   { id: 'journaux', nom: 'Journaux de connexion' },
+  { id: 'guichet', nom: 'Service client et abonnements' },
 ];
 
-// Ordre des niveaux : documents, rh, finances, clients, interventions, tableaux, plans, journaux.
+// Ordre des niveaux : documents, rh, finances, clients, interventions, tableaux, plans, journaux, guichet.
 const m = (perimetre, ...n) => ({ perimetre, niveaux: Object.fromEntries(MODULES.map((x, i) => [x.id, n[i]])) });
 export const POSTES = {
-  direction:   { nom: 'Direction générale et comité de direction', ...m('Tous les sites', 3, 1, 3, 1, 1, 1, 1, 0) },
-  responsable: { nom: 'Responsable de service', ...m('Sa direction', 3, 1, 3, 3, 3, 1, 1, 0) },
-  finances:    { nom: 'Agent finances et achats', ...m('Tous les sites', 2, 0, 2, 0, 0, 1, 0, 0) },
-  rh:          { nom: 'Agent RH', ...m('Tous les sites', 2, 2, 0, 0, 0, 0, 0, 0) },
-  securite:    { nom: 'Équipe sécurité informatique', ...m('Tous les sites', 1, 0, 0, 0, 0, 0, 0, 4) },
-  clientele:   { nom: "Agent clientèle et centre d'appels", ...m('Son site', 2, 0, 0, 2, 2, 0, 0, 0) },
-  releveur:    { nom: 'Releveur et agent de recouvrement', ...m('Ses missions', 1, 0, 0, 1, 2, 0, 0, 0) },
-  technicien:  { nom: 'Technicien réseau', ...m('Ses missions', 1, 0, 0, 0, 2, 0, 1, 0) },
-  operateur:   { nom: 'Opérateur de centrale et du centre de conduite', ...m('Son site', 1, 0, 0, 0, 2, 1, 1, 0) },
-  ingenieur:   { nom: 'Ingénieur études et réseau', ...m('Sa direction', 2, 0, 0, 0, 1, 1, 2, 0) },
-  stagiaire:   { nom: 'Stagiaire et prestataire', ...m('Son équipe', 1, 0, 0, 0, 0, 0, 0, 0) },
+  direction:   { nom: 'Direction générale et comité de direction', ...m('Tous les sites', 3, 1, 3, 1, 1, 1, 1, 0, 1) },
+  responsable: { nom: 'Responsable de service', ...m('Sa direction', 3, 1, 3, 3, 3, 1, 1, 0, 3) },
+  finances:    { nom: 'Agent finances et achats', ...m('Tous les sites', 2, 0, 2, 0, 0, 1, 0, 0, 1) },
+  rh:          { nom: 'Agent RH', ...m('Tous les sites', 2, 2, 0, 0, 0, 0, 0, 0, 0) },
+  securite:    { nom: 'Équipe sécurité informatique', ...m('Tous les sites', 1, 0, 0, 0, 0, 0, 0, 4, 0) },
+  clientele:   { nom: "Agent clientèle et centre d'appels", ...m('Son site', 2, 0, 0, 2, 2, 0, 0, 0, 2) },
+  releveur:    { nom: 'Releveur et agent de recouvrement', ...m('Ses missions', 1, 0, 0, 1, 2, 0, 0, 0, 1) },
+  technicien:  { nom: 'Technicien réseau', ...m('Ses missions', 1, 0, 0, 0, 2, 0, 1, 0, 1) },
+  operateur:   { nom: 'Opérateur de centrale et du centre de conduite', ...m('Son site', 1, 0, 0, 0, 2, 1, 1, 0, 0) },
+  ingenieur:   { nom: 'Ingénieur études et réseau', ...m('Sa direction', 2, 0, 0, 0, 1, 1, 2, 0, 1) },
+  stagiaire:   { nom: 'Stagiaire et prestataire', ...m('Son équipe', 1, 0, 0, 0, 0, 0, 0, 0, 0) },
 };
 
 // Comptes de démonstration (mot de passe commun : « demo »). Personnes fictives.
@@ -177,3 +178,39 @@ export const TARIF_DEFAUT = {
   operateurs: { 'M-Pesa': null, 'Orange Money': null, 'Airtel Money': null },
   maj: '2026-12-17',
 };
+
+
+// ---- Demandes d'abonnement et service client ----
+export const TYPES_ABONNEMENT = [
+  { id: 'domestique', nom: 'Domestique', aide: 'Maison, appartement' },
+  { id: 'commercial', nom: 'Commerce ou atelier', aide: 'Boutique, salon, menuiserie, moulin' },
+  { id: 'institution', nom: 'Institution', aide: 'École, centre de santé, église, ONG' },
+  { id: 'industriel', nom: 'Industrie', aide: 'Usine, gros consommateur, triphasé' },
+];
+// Étapes d'une demande d'abonnement, dans l'ordre. Délais indicatifs à confirmer par ENK.
+export const ETAPES_ABONNEMENT = [
+  { nom: 'Demande reçue', delai: '' },
+  { nom: 'Visite technique', delai: 'sous [5] jours ouvrables' },
+  { nom: 'Devis envoyé', delai: 'sous [2] jours après la visite' },
+  { nom: 'Frais payés', delai: 'par le client, via les canaux officiels ENK' },
+  { nom: 'Compteur posé', delai: 'sous [10] jours après le paiement' },
+  { nom: 'Mis en service', delai: 'le jour de la pose' },
+];
+export const FRAIS_RACCORDEMENT = '[FRAIS À CONFIRMER PAR ENK] : fixés par devis après la visite technique, selon la distance au poteau et le type de compteur.';
+
+// Catégories du service client. delaiH : délai de première réponse, à valider par ENK.
+// anonyme : la personne peut écrire sans laisser son nom ni son numéro.
+export const CATEGORIES_REQUETE = [
+  { id: 'credit', nom: 'Crédit payé mais code non reçu', delaiH: 4, prioritaire: true },
+  { id: 'aide', nom: "Demande d'aide", aide: 'Recharger, lire mon compteur, utiliser le site', delaiH: 24 },
+  { id: 'compteur', nom: 'Problème de compteur', aide: 'Code refusé, écran éteint, compteur bloqué', delaiH: 48 },
+  { id: 'coupure', nom: 'Coupures fréquentes ou courant faible', delaiH: 48 },
+  { id: 'facturation', nom: 'Tarif, paiement ou remboursement', delaiH: 72 },
+  { id: 'reclamation', nom: 'Réclamation sur un agent ou un service', delaiH: 72 },
+  { id: 'fraude', nom: 'Fraude ou branchement illégal', aide: 'Vous pouvez rester anonyme', delaiH: 72, anonyme: true },
+  { id: 'suggestion', nom: 'Suggestion', aide: 'Une idée pour améliorer nos services', delaiH: 120, anonyme: true },
+  { id: 'compliment', nom: 'Remerciement', delaiH: 120, anonyme: true },
+  { id: 'autre', nom: 'Autre préoccupation', delaiH: 72 },
+];
+export const STATUTS_REQUETE = ['Nouvelle', 'En cours', 'En attente de votre réponse', 'Résolue', 'Close'];
+export const SERVICES_INTERNES = ['Service client', 'Technique', 'Facturation et finances', 'Sécurité et fraude', 'Direction'];

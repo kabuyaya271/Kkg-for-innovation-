@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demande d'abonnement — Énergie du Nord-Kivu</title>
+<meta name="description" content="Demandez un abonnement et un compteur ENK à Butembo, Beni, Lubero ou dans le territoire de Beni, puis suivez votre demande jusqu'à la mise en service.">
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+</head>
+<body>
+<main>
+  <header class="page-tete">
+    <div class="conteneur">
+      <p class="badge">Nouveau raccordement</p>
+      <h1>Demande d'abonnement</h1>
+      <p>Faites raccorder votre maison, votre commerce ou votre institution au réseau ENK. Déposez votre demande en 5 minutes, puis suivez-la jusqu'à la mise en service.</p>
+      <div class="actions"><a class="btn or" href="#demande">Faire ma demande</a><a class="btn clair" href="#suivi">Suivre une demande</a></div>
+    </div>
+  </header>
+
+  <div class="conteneur page-grille" id="demande">
+    <form id="form-abo" novalidate>
+      <section class="carte bloc">
+        <div class="etape"><b>1</b><h2>Type d'abonnement</h2></div>
+        <fieldset><legend class="sr">Type d'abonnement</legend><div class="choix types" id="types"></div></fieldset>
+        <fieldset><legend class="legende">Puissance souhaitée</legend><div class="choix">
+          <label><input type="radio" name="phase" value="Monophasé" checked>Monophasé (usage courant)</label>
+          <label><input type="radio" name="phase" value="Triphasé">Triphasé (moteurs, machines)</label>
+          <label><input type="radio" name="phase" value="À déterminer">Je ne sais pas</label></div>
+          <p class="aide">Le technicien confirme la puissance lors de la visite.</p></fieldset>
+        <fieldset><legend class="legende">Appareils que vous comptez utiliser <span class="aide">(facultatif)</span></legend><div class="choix" id="appareils"></div></fieldset>
+      </section>
+
+      <section class="carte bloc">
+        <div class="etape"><b>2</b><h2>Lieu à raccorder</h2></div>
+        <div class="grille deux">
+          <div class="champ"><label for="zone">Zone</label><select id="zone"></select></div>
+          <div class="champ"><label for="quartier">Quartier, cellule ou localité</label><input id="quartier" list="liste-quartiers" autocomplete="off"><datalist id="liste-quartiers"></datalist></div>
+        </div>
+        <div class="champ"><label for="adresse">Avenue et numéro (s'il y en a)</label><input id="adresse" autocomplete="street-address" placeholder="Ex. : avenue de la Paix, n° 12"></div>
+        <div class="champ"><label for="repere">Point de repère</label><input id="repere" placeholder="Ex. : derrière l'église catholique, maison au portail bleu"><span class="aide">Aide le technicien à trouver le lieu sans adresse précise.</span></div>
+        <fieldset><legend class="legende">Distance jusqu'au poteau ENK le plus proche</legend><div class="choix">
+          <label><input type="radio" name="distance" value="Moins de 30 m">Moins de 30 m</label>
+          <label><input type="radio" name="distance" value="30 à 100 m">30 à 100 m</label>
+          <label><input type="radio" name="distance" value="Plus de 100 m">Plus de 100 m</label>
+          <label><input type="radio" name="distance" value="Inconnue" checked>Je ne sais pas</label></div></fieldset>
+        <fieldset><legend class="legende">Vous êtes</legend><div class="choix">
+          <label><input type="radio" name="occupation" value="Propriétaire" checked>Propriétaire</label>
+          <label><input type="radio" name="occupation" value="Locataire">Locataire</label></div>
+          <p class="aide masque" id="aide-locataire">Il faudra présenter l'accord écrit du propriétaire lors de la visite technique.</p></fieldset>
+        <label class="case"><input type="checkbox" id="gps">Joindre ma position actuelle (si je suis sur place)</label>
+        <p class="aide" id="gps-etat" role="status"></p>
+      </section>
+
+      <section class="carte bloc">
+        <div class="etape"><b>3</b><h2>Demandeur</h2></div>
+        <fieldset><legend class="sr">Type de demandeur</legend><div class="choix">
+          <label><input type="radio" name="demandeur" value="Personne" checked>Particulier</label>
+          <label><input type="radio" name="demandeur" value="Organisation">Entreprise ou organisation</label></div></fieldset>
+        <div class="champ masque" id="champ-organisation"><label for="organisation">Nom de l'entreprise ou de l'organisation</label><input id="organisation" autocomplete="organization"></div>
+        <div class="champ"><label for="nom" id="lbl-nom">Nom complet</label><input id="nom" autocomplete="name"></div>
+        <div class="champ"><label for="tel">Téléphone</label>
+          <div class="prefixe"><span>+243</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="81 234 5678"></div>
+          <span class="aide">Nous vous appelons pour fixer la visite. Le numéro est vérifié par code.</span></div>
+        <div id="verif-tel" class="verif"></div>
+        <div class="grille deux">
+          <div class="champ"><label for="email">E-mail <span class="aide">(facultatif)</span></label><input id="email" type="email" autocomplete="email"></div>
+          <div class="champ"><label for="langue">Langue préférée</label><select id="langue"></select></div>
+        </div>
+      </section>
+
+      <section class="carte bloc">
+        <div class="etape"><b>4</b><h2>Envoi</h2></div>
+        <label class="case"><input type="checkbox" id="exact">Je certifie que ces informations sont exactes.</label>
+        <label class="case"><input type="checkbox" id="consent"><span>J'accepte qu'ENK utilise ces informations pour traiter ma demande et me contacter (<a href="confidentialite.html#guichet">politique de confidentialité</a>).</span></label>
+        <p id="msg-abo" role="status"></p>
+        <button class="btn plein" type="submit">Envoyer ma demande</button>
+      </section>
+    </form>
+
+    <aside class="cote">
+      <div class="carte">
+        <h2>Comment ça se passe</h2>
+        <ol class="frise" id="etapes"></ol>
+      </div>
+      <div class="carte">
+        <h2>À présenter lors de la visite</h2>
+        <ul class="liste">
+          <li>Pièce d'identité du demandeur</li>
+          <li>Titre de propriété ou contrat de bail</li>
+          <li>Pour un locataire : accord écrit du propriétaire</li>
+          <li>Pour une organisation : RCCM ou statuts, et mandat du représentant</li>
+        </ul>
+      </div>
+      <div class="carte">
+        <h2>Frais</h2>
+        <p class="aide" id="frais" style="margin-top:0"></p>
+        <div class="note alerte">Aucun paiement n'est demandé pour déposer une demande. Les frais se paient uniquement par les canaux officiels d'ENK, après réception du devis. Ne payez jamais un intermédiaire.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="conteneur masque" id="confirmation"></div>
+
+  <section class="conteneur" id="suivi">
+    <div class="carte suivi">
+      <h2>Suivre une demande</h2>
+      <form id="form-suivi" class="ligne" novalidate>
+        <input id="s-ref" placeholder="Référence (ABO-…)" aria-label="Référence de la demande" autocomplete="off">
+        <input id="s-tel" type="tel" inputmode="tel" placeholder="Téléphone (9 chiffres)" aria-label="Téléphone utilisé pour la demande">
+        <button class="btn" type="submit">Voir ma demande</button>
+      </form>
+      <p id="msg-suivi" role="status"></p>
+      <div id="resultat-suivi"></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { habiller, $, $$, esc, dateFr, noter } from './js/commun.js';
+import { ZONES, zoneNom, LANGUES, TYPES_ABONNEMENT, ETAPES_ABONNEMENT, FRAIS_RACCORDEMENT } from './js/config.js';
+import { creerAbonnement, trouver, modifier, verificationTelephone, frise, fil, telComplet, telLisible, chiffres } from './js/guichet.js';
+import { tarif, fmtUsd, fmtCdf } from './js/tarif.js';
+habiller();
+
+const QUARTIERS = { butembo: ['Kimemi', 'Vulamba', 'Bulengera', 'Mususa'], 'beni-ville': ['Mulekera', 'Beu', 'Bungulu', 'Ruwenzori'],
+  lubero: ['Lubero centre', 'Kipese', 'Kirumba', 'Musienene'], 'beni-territoire': ['Oicha', 'Mangina', 'Mavivi', 'Kalunguta'] };
+const APPAREILS = ['Éclairage', 'Télévision, radio', 'Réfrigérateur, congélateur', 'Fer à repasser', 'Ordinateur, imprimante', 'Moteur, soudure, moulin', 'Pompe à eau'];
+
+$('#types').innerHTML = TYPES_ABONNEMENT.map((t, i) => `<label><input type="radio" name="type" value="${t.id}"${i ? '' : ' checked'}><span><strong>${esc(t.nom)}</strong><br><span class="aide">${esc(t.aide)}</span></span></label>`).join('');
+$('#appareils').innerHTML = APPAREILS.map((a) => `<label><input type="checkbox" name="appareil" value="${esc(a)}">${esc(a)}</label>`).join('');
+$('#zone').innerHTML = ZONES.map((z) => `<option value="${z.id}">${esc(z.nom)}</option>`).join('');
+$('#langue').innerHTML = LANGUES.map((l) => `<option>${esc(l)}</option>`).join('');
+const majQuartiers = () => { $('#liste-quartiers').innerHTML = QUARTIERS[$('#zone').value].map((q) => `<option value="${esc(q)}">`).join(''); };
+$('#zone').addEventListener('change', majQuartiers); majQuartiers();
+$('#etapes').innerHTML = ETAPES_ABONNEMENT.map((e) => `<li><strong>${esc(e.nom)}</strong>${e.delai ? `<span>${esc(e.delai)}</span>` : ''}</li>`).join('');
+$('#frais').textContent = FRAIS_RACCORDEMENT;
+
+$$('input[name=occupation]').forEach((r) => r.addEventListener('change', () => $('#aide-locataire').classList.toggle('masque', r.value !== 'Locataire' || !r.checked)));
+$$('input[name=demandeur]').forEach((r) => r.addEventListener('change', () => {
+  const org = $('input[name=demandeur]:checked').value === 'Organisation';
+  $('#champ-organisation').classList.toggle('masque', !org);
+  $('#lbl-nom').textContent = org ? 'Nom du représentant' : 'Nom complet';
+}));
+
+let position = null;
+$('#gps').addEventListener('change', (e) => {
+  const etat = $('#gps-etat'); position = null;
+  if (!e.target.checked) { etat.textContent = ''; return; }
+  if (!navigator.geolocation) { etat.textContent = 'Position indisponible sur cet appareil.'; e.target.checked = false; return; }
+  etat.textContent = 'Recherche de la position…';
+  navigator.geolocation.getCurrentPosition(
+    (p) => { position = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; etat.textContent = `Position jointe (précision ${Math.round(p.coords.accuracy)} m).`; },
+    () => { etat.textContent = 'Position refusée ou introuvable : le point de repère suffit.'; e.target.checked = false; },
+    { timeout: 10000 });
+});
+
+const telVerifie = verificationTelephone($('#verif-tel'), $('#tel'));
+
+$('#form-abo').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const msg = $('#msg-abo');
+  const erreur = (t, champ) => { msg.className = 'erreur'; msg.textContent = t; champ?.focus(); };
+  const org = $('input[name=demandeur]:checked').value === 'Organisation';
+  if ($('#quartier').value.trim().length < 2) return erreur('Indiquez le quartier ou la localité.', $('#quartier'));
+  if ($('#repere').value.trim().length < 5) return erreur('Indiquez un point de repère.', $('#repere'));
+  if (org && $('#organisation').value.trim().length < 2) return erreur("Indiquez le nom de l'organisation.", $('#organisation'));
+  if ($('#nom').value.trim().length < 3) return erreur('Indiquez le nom complet.', $('#nom'));
+  if (!telVerifie()) return erreur('Vérifiez votre numéro de téléphone avec le code reçu.', $('#tel'));
+  if (!$('#exact').checked || !$('#consent').checked) return erreur('Cochez les deux cases pour envoyer la demande.');
+  const a = creerAbonnement({
+    type: $('input[name=type]:checked').value, phase: $('input[name=phase]:checked').value,
+    appareils: $$('input[name=appareil]:checked').map((c) => c.value),
+    zone: $('#zone').value, quartier: $('#quartier').value.trim(), adresse: $('#adresse').value.trim(), repere: $('#repere').value.trim(),
+    distance: $('input[name=distance]:checked').value, occupation: $('input[name=occupation]:checked').value, position,
+    demandeur: org ? 'Organisation' : 'Personne', organisation: org ? $('#organisation').value.trim() : '',
+    nom: $('#nom').value.trim(), telephone: telVerifie(), email: $('#email').value.trim(), langue: $('#langue').value,
+  });
+  noter({ compte: a.telephone, espace: 'abonnement', resultat: 'demande envoyée', detail: a.ref });
+  const type = TYPES_ABONNEMENT.find((t) => t.id === a.type).nom;
+  $('#demande').classList.add('masque');
+  const c = $('#confirmation');
+  c.classList.remove('masque');
+  c.innerHTML = `<div class="carte confirmation">
+    <p class="badge-ok">Demande envoyée</p>
+    <h2>Votre référence : <span class="ref">${esc(a.ref)}</span></h2>
+    <p>Notez-la : avec votre numéro ${esc(telLisible(a.telephone))}, elle permet de suivre votre demande sur cette page. Un SMS de confirmation vous est envoyé (simulé).</p>
+    <div class="tableau"><table><tbody>
+      <tr><th>Abonnement</th><td>${esc(type)} · ${esc(a.phase)}</td></tr>
+      <tr><th>Lieu</th><td>${esc(a.quartier)}, ${esc(zoneNom(a.zone))}${a.adresse ? ' · ' + esc(a.adresse) : ''}<br><span class="aide">${esc(a.repere)}</span></td></tr>
+      <tr><th>Demandeur</th><td>${a.organisation ? esc(a.organisation) + ' · ' : ''}${esc(a.nom)}</td></tr>
+    </tbody></table></div>
+    <h3>Et maintenant ?</h3>
+    <p>Un agent d'ENK vous appelle pour fixer la visite technique (${esc(ETAPES_ABONNEMENT[1].delai)}). Préparez les documents listés sur cette page. Aucun paiement n'est dû avant le devis.</p>
+    <div class="actions"><button class="btn" type="button" onclick="window.print()">Imprimer</button><a class="btn clair" href="#suivi" id="voir-suivi">Suivre ma demande</a></div></div>`;
+  $('#s-ref').value = a.ref; $('#s-tel').value = telLisible(a.telephone);
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// ---- Suivi ----
+let enCours = null;
+function afficherSuivi() {
+  const a = trouver(enCours.ref, enCours.tel);
+  if (!a) return;
+  const t = tarif();
+  $('#resultat-suivi').innerHTML = `<div class="suivi-detail">
+    <p><strong>${esc(a.ref)}</strong> · déposée le ${dateFr(a.date)} · ${esc(a.quartier)}, ${esc(zoneNom(a.zone))}</p>
+    ${frise(a)}
+    ${a.visite ? `<p class="note info">Visite technique prévue le <strong>${esc(new Date(a.visite).toLocaleDateString('fr-FR'))}</strong>. Préparez les documents demandés.</p>` : ''}
+    ${a.devis != null ? `<p class="note or">Devis : <strong>${esc(fmtUsd(a.devis))}</strong> (soit ${esc(fmtCdf(a.devis * t.tauxEnk))} au taux ENK). À payer uniquement par les canaux officiels d'ENK indiqués dans le devis.</p>` : ''}
+    ${a.compteur ? `<p class="note ok">Compteur posé : <strong>${esc(a.compteur)}</strong>. Vous pouvez acheter du crédit dans l'<a href="client.html">espace client</a>.</p>` : ''}
+    <h3>Messages</h3>${fil(a)}
+    ${a.statut === 'en cours' ? `<form id="form-msg" class="saisie" novalidate><label class="sr" for="msg-client">Votre message</label><textarea id="msg-client" rows="2" placeholder="Une question sur votre demande ?"></textarea><button class="btn" type="submit">Envoyer</button></form>` : ''}
+  </div>`;
+  $('#form-msg')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const texte = $('#msg-client').value.trim(); if (!texte) return;
+    modifier(a.ref, (x) => x.messages.push({ de: 'client', texte, date: new Date().toISOString() }));
+    afficherSuivi();
+  });
+}
+$('#form-suivi').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const ref = $('#s-ref').value.trim(), tel = $('#s-tel').value, msg = $('#msg-suivi');
+  const a = trouver(ref, tel);
+  if (!a || !a.ref.startsWith('ABO')) { msg.className = 'erreur'; msg.textContent = 'Aucune demande ne correspond à cette référence et à ce numéro.'; $('#resultat-suivi').innerHTML = ''; return; }
+  msg.textContent = ''; enCours = { ref: a.ref, tel: chiffres(tel) };
+  afficherSuivi();
+});
+window.addEventListener('storage', (e) => { if (e.key === 'enk-guichet' && enCours) afficherSuivi(); });
+</script>
+</body>
+</html>

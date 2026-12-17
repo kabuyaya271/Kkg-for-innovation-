@@ -9,8 +9,9 @@ export const dateFr = (d) => new Date(d).toLocaleString('fr-FR', { day: '2-digit
 
 const LIENS = [
   ['index.html', 'Accueil'],
+  ['abonnement.html', 'Abonnement'],
+  ['service-client.html', 'Service client'],
   ['index.html#pannes', 'Pannes'],
-  ['index.html#agences', 'Agences'],
   ['candidats.html', 'Recrutement'],
   ['employes.html', 'Espace employés'],
   ['client.html', 'Espace client', 'btn-nav'],
@@ -40,7 +41,8 @@ export function habiller({ demo = true } = {}) {
       ${BUREAUX.map((b) => `<div><h3>${esc(b.nom)} — ${esc(b.ville)}</h3><ul>${b.telephones.map((t) =>
         `<li><a href="tel:${t.replace(/\s/g, '')}">${esc(t)}</a></li>`).join('')}<li>${esc(b.precision)}</li></ul></div>`).join('')}
       <div><h3>Vos espaces</h3><ul><li><a href="client.html">Espace client</a></li><li><a href="employes.html">Espace employés</a></li>
-        <li><a href="candidats.html">Espace candidats</a></li><li><a href="confidentialite.html">Politique de confidentialité</a></li></ul></div>
+        <li><a href="candidats.html">Espace candidats</a></li>
+        <li><a href="abonnement.html">Demande d'abonnement</a></li><li><a href="service-client.html">Service client</a></li><li><a href="confidentialite.html">Politique de confidentialité</a></li></ul></div>
     </div>
     <div class="bas">ENK ne vous demandera jamais votre code PIN mobile money. Centre d'appels : numéros des bureaux ci-dessus (à confirmer).</div>
   </div>`;

@@ -9,6 +9,8 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 | `client.html` | Espace client : connexion par code SMS, compteurs, achat de crédit, panne, branchement, connexions |
 | `employes.html` | Intranet : connexion en deux étapes + lieu de travail, modules filtrés selon le poste |
 | `candidats.html` | Recrutement : code + consentement, offres, candidature, suppression du dossier |
+| `abonnement.html` | Demande d'abonnement : type, lieu, demandeur vérifié par code, suivi jusqu'à la mise en service |
+| `service-client.html` | Service client : aide rapide, requêtes (aide, réclamation, suggestion, fraude anonyme…), suivi et satisfaction |
 | `confidentialite.html` | Résumé des trois politiques de confidentialité |
 
 - `js/config.js` : coordonnées, zones, matrice des habilitations par poste, comptes de démonstration.
@@ -16,6 +18,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - `js/coordination.js` : présence, messagerie, demandes d'aide et d'accord, supervision, cellule de crise.
 - `js/decisions.js` : décisions sur le personnel (recrutement, prestataires, sanctions, suspension, licenciement, mutation, promotion) et délégations de pouvoir.
 - `js/tarif.js` : prix du kWh en dollars, bureau de change ENK (CDF ↔ USD) et conseils de change selon l'opérateur mobile money.
+- `js/guichet.js` et `js/guichet-agent.js` : demandes d'abonnement et requêtes, côté public et côté intranet (module « Service client et abonnements »).
 - `js/commun.js` : en-tête, pied de page, codes à usage unique simulés, sessions, journal de connexion.
 
 ## Démonstration
@@ -28,6 +31,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - Coordination et crise : ouvrez deux onglets avec deux comptes (par ex. `EMP-0520` technicien et `EMP-0330` centre de conduite) pour dialoguer, demander un renfort, convoquer ou rejoindre une cellule de crise (`EMP-0101`, `EMP-0215`, `EMP-0330`, `EMP-0007` peuvent convoquer).
 - Décisions RH : `EMP-0215` (responsable) ouvre un dossier, `EMP-0633` (RH) contrôle, `EMP-0880` (finances) donne son avis, `EMP-0101` (direction) décide, `EMP-0007` (sécurité) ferme les accès ; l'agent concerné reçoit la notification et peut répondre.
 - Tarif et change : le kWh est vendu en dollars ; le client paie en USD ou en CDF au taux ENK (2 500 CDF = 1 USD). `EMP-0880` (finances) propose un nouveau tarif ou des taux d'opérateurs dans « Finances et achats », `EMP-0101` (direction) les valide.
+- Service client et abonnements : déposez une demande sur `abonnement.html` ou `service-client.html` (zone Butembo), puis traitez-la dans l'intranet avec `EMP-0412` (clientèle) ; le refus d'un abonnement demande `EMP-0215` (responsable). Le demandeur suit l'avancement avec sa référence.
 - Un appareil personnel, ou une connexion hors du bureau sans VPN, ferme les modules sensibles.
 - Données, offres, pannes et personnes : fictives. Tout est stocké dans le navigateur.
 
@@ -35,6 +39,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 
 - Faire confirmer par ENK les adresses et numéros de `js/config.js` (`verifie: false`) : ils viennent d'une recherche par assistant IA.
 - Faire confirmer par ENK le prix du kWh en dollars (0,20 USD en démonstration) et relever les taux des bureaux de change M-Pesa, Orange Money et Airtel Money.
+- Faire fixer par ENK les frais de raccordement, les délais des étapes d'abonnement et les délais de réponse du service client (`js/config.js`), ainsi que les horaires du centre d'appels.
 - Compléter les champs entre crochets ( adresse du siège, chiffres des tableaux de bord).
 - La base des abonnés doit rester sur le serveur : le navigateur ne reçoit que la réponse à une recherche autorisée, jamais la liste complète.
 - Décisions RH : faire fixer par ENK le seuil de dépense du responsable et le délai de confirmation d'une suspension (`js/config.js`), et valider les circuits avec un juriste.
