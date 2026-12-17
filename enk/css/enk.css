@@ -194,6 +194,16 @@ mark{background:#FFE58A;color:inherit;border-radius:2px;padding:0 1px}
 .demande.choisi{border-color:var(--bleu);background:var(--bleu-pale)}
 @media (max-width:860px){.coord-grille{grid-template-columns:1fr}}
 
+/* Connexion client : rattachement et exemples de démonstration */
+.rattacher{padding:16px;margin-bottom:16px;border-color:var(--or);background:#FFFDF3}
+.rattacher h3{font-size:16px}
+.exemples{margin-top:16px;padding-top:12px;border-top:1px dashed var(--bord-champ)}
+.exemples .legende{margin:0 0 6px}
+.exemple{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;padding:4px 0}
+.exemple span{min-width:110px;color:var(--gris)}
+.exemple .btn.lien{font-variant-numeric:tabular-nums}
+#reconnu .btn.lien{font-size:inherit}
+
 @media (max-width:720px){
   .panneau{max-width:none;padding:28px 20px}
   .panneau h1{font-size:28px}

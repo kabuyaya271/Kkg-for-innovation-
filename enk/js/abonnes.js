@@ -42,7 +42,21 @@ ABONNES[0].telephone = '+243812345678';
 const sansAccent = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const chiffres = (t) => t.replace(/\D/g, '');
 
-export const parTelephone = (tel) => ABONNES.find((a) => a.telephone === tel) || null;
+// Numéros rattachés après coup (abonné qui a changé de téléphone). En service réel, la demande
+// attend qu'un agent vérifie le contrat ou la pièce d'identité ; ici elle est acceptée tout de suite.
+const CLE_RATTACH = 'enk-rattachements';
+const rattachements = () => { try { return JSON.parse(localStorage.getItem(CLE_RATTACH)) || {}; } catch { return {}; } };
+export const parTelephone = (tel) => ABONNES.find((a) => a.telephone === tel)
+  || ABONNES.find((a) => a.id === rattachements()[tel]) || null;
+export function rattacher(tel, compteur, nomDeclare) {
+  const t = parCompteur(compteur);
+  if (!t) return null;
+  const r = rattachements(); r[tel] = t.abonne.id;
+  localStorage.setItem(CLE_RATTACH, JSON.stringify(r));
+  return { ...t, nomDeclare };
+}
+// Exemples affichés sur la page de connexion (démonstration uniquement).
+export const EXEMPLES = [0, 5, 10].map((i) => ({ telephone: ABONNES[i].telephone, compteur: ABONNES[i].compteurs[0].id, zone: ABONNES[i].zone }));
 export const parCompteur = (num) => {
   const n = chiffres(num);
   for (const a of ABONNES) { const c = a.compteurs.find((x) => chiffres(x.id) === n); if (c) return { abonne: a, compteur: c }; }

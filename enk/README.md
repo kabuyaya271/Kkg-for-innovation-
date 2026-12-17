@@ -22,7 +22,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - Les codes de vérification s'affichent à l'écran au lieu d'être envoyés par SMS.
 - Comptes employés : `EMP-0101` (direction), `EMP-0412` (clientèle), `EMP-0520` (technicien),
   `EMP-0633` (RH), `EMP-0007` (sécurité). Mot de passe : `demo`.
-- Espace client : `81 234 5678` est un abonné de démonstration ; on peut aussi se connecter avec un numéro de compteur. Aucun nom n'est affiché avant la vérification du code.
+- Espace client : des abonnés fictifs à essayer sont proposés sous le formulaire (téléphone ou compteur). Un numéro inconnu peut être rattaché à un compteur de la base (accepté tout de suite en démonstration, vérifié par un agent en service réel). Aucun nom n'est affiché avant la vérification du code.
 - Intranet, module « Dossiers clients » : recherche au fil de la frappe (nom, n° de client, de compteur ou de téléphone), limitée à la zone de l'agent ; chaque dossier ouvert est journalisé.
 - Coordination et crise : ouvrez deux onglets avec deux comptes (par ex. `EMP-0520` technicien et `EMP-0330` centre de conduite) pour dialoguer, demander un renfort, convoquer ou rejoindre une cellule de crise (`EMP-0101`, `EMP-0215`, `EMP-0330`, `EMP-0007` peuvent convoquer).
 - Décisions RH : `EMP-0215` (responsable) ouvre un dossier, `EMP-0633` (RH) contrôle, `EMP-0880` (finances) donne son avis, `EMP-0101` (direction) décide, `EMP-0007` (sécurité) ferme les accès ; l'agent concerné reçoit la notification et peut répondre.

@@ -35,13 +35,23 @@
             <label><input type="radio" name="mode" value="compteur">Mon n° de compteur</label></div></fieldset>
           <div class="champ" id="champ-tel"><label for="tel">Numéro de téléphone</label>
             <div class="prefixe"><span>+243</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="81 234 5678"></div>
-            <span class="aide">Démonstration : 81 234 5678 est un abonné.</span></div>
+            </div>
           <div class="champ masque" id="champ-compteur"><label for="compteur">Numéro de compteur</label>
             <input id="compteur" inputmode="numeric" autocomplete="off" placeholder="04-118-0000" maxlength="11">
             <span class="aide">Il est inscrit sur la face avant du compteur.</span></div>
-          <p id="reconnu" role="status" class="aide"></p>
+          <div id="reconnu" role="status" class="aide"></div>
+          <div id="rattacher" class="carte rattacher masque">
+            <h3>Rattacher ce numéro à mon compteur</h3>
+            <p class="aide" style="margin-top:0">Pour un abonné qui a changé de numéro, ou dont le numéro n'a jamais été enregistré.</p>
+            <div class="champ"><label for="r-compteur">Numéro de compteur</label><input id="r-compteur" inputmode="numeric" autocomplete="off" placeholder="04-118-0000" maxlength="11"></div>
+            <div class="champ"><label for="r-nom">Nom inscrit sur le contrat</label><input id="r-nom" autocomplete="name"></div>
+            <p id="r-msg" role="status"></p>
+            <button class="btn clair plein" type="button" id="r-envoyer">Demander le rattachement</button>
+            <p class="aide">En service réel, un agent vérifie votre contrat ou votre pièce d'identité avant de rattacher le numéro. Dans cette démonstration, la demande est acceptée tout de suite.</p>
+          </div>
           <p id="msg1" role="status"></p>
           <button class="btn plein" type="submit">Recevoir un code par SMS</button>
+          <div class="exemples"><p class="legende">Démonstration : abonnés fictifs à essayer</p><div id="exemples"></div></div>
         </form>
         <form id="etape2" class="carte" novalidate>
           <div class="etape"><b>2</b><h2>Code reçu par SMS</h2></div>
@@ -133,7 +143,7 @@
 <script type="module">
 import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, dernieresConnexions, masquer, ARCS } from './js/commun.js';
 import { LANGUES, OPERATEURS, ZONES, zoneNom } from './js/config.js';
-import { ABONNES, parTelephone, parCompteur } from './js/abonnes.js';
+import { ABONNES, parTelephone, parCompteur, rattacher, EXEMPLES } from './js/abonnes.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
 
@@ -158,17 +168,48 @@ function identifier() {
     if (n.length !== 9) { r.className = 'aide'; r.textContent = ''; return null; }
     const a = parTelephone('+243' + n);
     r.className = a ? 'note ok' : 'note alerte';
-    r.textContent = a ? 'Numéro reconnu.' : "Ce numéro n'est lié à aucun abonnement. Vérifiez-le, ou utilisez votre numéro de compteur.";
+    r.innerHTML = a ? 'Numéro reconnu.' : `Ce numéro n'est lié à aucun abonnement. Vérifiez-le, connectez-vous avec votre numéro de compteur, ou
+      <button class="btn lien" type="button" id="ouvrir-rattacher">rattachez ce numéro à votre compteur</button>.`;
+    $('#ouvrir-rattacher')?.addEventListener('click', () => { $('#rattacher').classList.remove('masque'); $('#r-compteur').focus(); });
+    if (a) $('#rattacher').classList.add('masque');
     return a;
   }
   const n = $('#compteur').value.replace(/\D/g, '');
   if (n.length !== 9) { r.className = 'aide'; r.textContent = n.length ? `${9 - n.length} chiffre(s) manquant(s).` : ''; return null; }
   const t = parCompteur(n);
   r.className = t ? 'note ok' : 'note alerte';
-  r.textContent = t ? `Compteur reconnu. Le code sera envoyé au numéro enregistré ${masquer(t.abonne.telephone)}.` : 'Compteur introuvable. Vérifiez le numéro sur votre compteur ou appelez le centre d’appels.';
+  r.textContent = t ? `Compteur reconnu. Le code sera envoyé au numéro enregistré ${masquer(t.abonne.telephone)}. Vous n'avez plus ce numéro ? Connectez-vous avec votre nouveau numéro et demandez son rattachement.` : 'Compteur introuvable. Vérifiez le numéro sur la face avant du compteur, ou appelez le centre d’appels. (Démonstration : utilisez un des compteurs proposés plus bas.)';
   return t && t.abonne;
 }
 $('#tel').addEventListener('input', identifier);
+
+// Mise en forme d'un numéro de compteur : 04-118-2273
+const formaterCompteur = (v) => { const d = v.replace(/\D/g, '').slice(0, 9); return [d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join('-'); };
+$('#r-compteur').addEventListener('input', (e) => { e.target.value = formaterCompteur(e.target.value); });
+$('#r-envoyer').addEventListener('click', () => {
+  const m = $('#r-msg'), tel = '+243' + $('#tel').value.replace(/\D/g, '');
+  if ($('#r-compteur').value.replace(/\D/g, '').length !== 9) { m.className = 'erreur'; m.textContent = 'Saisissez les 9 chiffres du compteur.'; return; }
+  if ($('#r-nom').value.trim().length < 3) { m.className = 'erreur'; m.textContent = 'Saisissez le nom inscrit sur le contrat.'; return; }
+  const ok = rattacher(tel, $('#r-compteur').value, $('#r-nom').value.trim());
+  if (!ok) { m.className = 'erreur'; m.textContent = 'Compteur introuvable. Vérifiez le numéro, ou présentez-vous à une agence avec votre contrat.'; return; }
+  noter({ compte: tel, espace: 'client', resultat: 'rattachement demandé', detail: `compteur ${ok.compteur.id}` });
+  $('#rattacher').classList.add('masque');
+  identifier();
+  m.textContent = '';
+  $('#msg1').className = 'note ok'; $('#msg1').textContent = 'Numéro rattaché à votre compteur (démonstration). Vous pouvez recevoir votre code.';
+});
+
+// Exemples cliquables (démonstration)
+const telLisible = (t) => t.replace('+243', '').replace(/(\d{2})(\d{3})(\d{4})/, '$1 $2 $3');
+$('#exemples').innerHTML = EXEMPLES.map((x, i) => `<div class="exemple"><span>${esc(zoneNom(x.zone))}</span>
+  <button class="btn lien" type="button" data-ex-tel="${i}">${esc(telLisible(x.telephone))}</button>
+  <button class="btn lien" type="button" data-ex-cpt="${i}">${esc(x.compteur)}</button></div>`).join('');
+$$('[data-ex-tel]').forEach((b) => b.addEventListener('click', () => {
+  $('input[name=mode][value=tel]').click(); $('#tel').value = b.textContent; identifier(); $('#tel').focus();
+}));
+$$('[data-ex-cpt]').forEach((b) => b.addEventListener('click', () => {
+  $('input[name=mode][value=compteur]').click(); $('#compteur').value = b.textContent; identifier(); $('#compteur').focus();
+}));
 $('#compteur').addEventListener('input', (e) => {
   // Mise en forme automatique : 04-118-2273
   const d = e.target.value.replace(/\D/g, '').slice(0, 9);
@@ -180,7 +221,8 @@ $('#etape1').addEventListener('submit', (e) => {
   e.preventDefault();
   abonne = identifier();
   if (!abonne) { $('#msg1').className = 'erreur'; $('#msg1').textContent = mode() === 'tel' ? 'Saisissez un numéro à 9 chiffres lié à un abonnement.' : 'Saisissez les 9 chiffres d’un compteur reconnu.'; return; }
-  numero = abonne.telephone;
+  // Par téléphone, le code part au numéro saisi (d'origine ou rattaché) ; par compteur, au numéro enregistré.
+  numero = mode() === 'tel' ? '+243' + $('#tel').value.replace(/\D/g, '') : abonne.telephone;
   $('#msg1').textContent = '';
   envoyerCode(numero, $('#msg2'));
   $('#btn2').disabled = false;
