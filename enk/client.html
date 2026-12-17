@@ -89,15 +89,33 @@
 
       <section data-section="credit" class="masque">
         <h1>Acheter du crédit</h1>
-        <form id="form-credit" class="carte" style="max-width:560px" novalidate>
-          <div class="champ"><label for="montant">Montant (francs congolais)</label><input id="montant" type="number" inputmode="numeric" min="1000" step="500" placeholder="10000"></div>
+        <div class="achat">
+        <form id="form-credit" class="carte" novalidate>
+          <p class="prix-kwh" id="prix-kwh"></p>
+          <fieldset><legend class="legende">Je paie en</legend><div class="choix">
+            <label><input type="radio" name="devise" value="USD" checked>Dollars (USD)</label>
+            <label><input type="radio" name="devise" value="CDF">Francs congolais (CDF)</label></div></fieldset>
+          <div class="champ"><label for="montant" id="lbl-montant">Montant en dollars</label><input id="montant" type="number" inputmode="decimal" min="1" step="any" placeholder="10"></div>
+          <div class="recap" id="recap" aria-live="polite"></div>
           <fieldset><legend class="legende">Payer avec</legend><div class="choix" id="operateurs"></div></fieldset>
+          <div class="note info conseil" id="conseil" aria-live="polite"></div>
           <div class="champ"><label for="tel-paiement">Numéro mobile money</label>
             <div class="prefixe"><span>+243</span><input id="tel-paiement" type="tel" inputmode="tel"></div>
             <span class="aide">Vous validerez le paiement sur votre téléphone, avec votre code PIN. ENK ne le voit jamais.</span></div>
           <p id="msg-credit" role="status"></p>
           <button class="btn plein" type="submit">Payer et recevoir mon code</button>
         </form>
+        <aside class="carte change" aria-labelledby="titre-change">
+          <h2 id="titre-change">Bureau de change ENK</h2>
+          <p class="taux" id="taux-enk"></p>
+          <p class="aide" id="taux-maj"></p>
+          <div class="champ"><label for="conv-usd">Dollars</label><input id="conv-usd" type="number" inputmode="decimal" min="0" step="any" value="1"></div>
+          <div class="champ"><label for="conv-cdf">Francs congolais</label><input id="conv-cdf" type="number" inputmode="numeric" min="0" step="any"></div>
+          <h3>Bureaux de change mobile money</h3>
+          <div class="tableau"><table><tbody id="taux-operateurs"></tbody></table></div>
+          <p class="aide">Pour changer des francs en dollars, le taux le plus bas est le plus avantageux.</p>
+        </aside>
+        </div>
       </section>
 
       <section data-section="panne" class="masque">
@@ -143,6 +161,7 @@
 <script type="module">
 import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, dernieresConnexions, masquer, ARCS } from './js/commun.js';
 import { LANGUES, OPERATEURS, ZONES, zoneNom } from './js/config.js';
+import { tarif, calculer, conseil, fmtUsd, fmtCdf, fmtKwh, fmtTaux, fmtPrix } from './js/tarif.js';
 import { ABONNES, parTelephone, parCompteur, rattacher, EXEMPLES } from './js/abonnes.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
@@ -267,6 +286,10 @@ function ouvrirEspace() {
 
 function compteurActif(d) { return d.compteurs[d.actif]; }
 
+// Montant d'un achat : en dollars, avec les francs payés s'il y a eu conversion (anciens achats : en FC).
+const montantAchat = (a) => a.usd == null ? `${a.montant.toLocaleString('fr-FR')} FC`
+  : a.devise === 'CDF' ? `${fmtUsd(a.usd)} (${fmtCdf(a.montant)})` : fmtUsd(a.usd);
+
 function rendreAccueil() {
   const d = donnees();
   $('#compteurs').innerHTML = d.compteurs.map((c, i) =>
@@ -276,10 +299,10 @@ function rendreAccueil() {
   $('#solde').textContent = `${c.solde.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh`;
   $('#zone-compteur').textContent = zoneNom(c.zone);
   const achats = d.achats.filter((a) => a.compteur === c.id);
-  $('#dernier').textContent = achats[0] ? `${achats[0].montant.toLocaleString('fr-FR')} FC` : 'Aucun';
+  $('#dernier').textContent = achats[0] ? montantAchat(achats[0]) : 'Aucun';
   $('#historique').innerHTML = achats.length
-    ? `<table><thead><tr><th>Date</th><th>Montant</th><th>Payé avec</th><th>Code de recharge</th></tr></thead><tbody>${achats.map((a) =>
-      `<tr><td>${dateFr(a.date)}</td><td>${a.montant.toLocaleString('fr-FR')} FC</td><td>${esc(a.operateur)}</td><td><code style="font-size:15px;letter-spacing:.06em;white-space:nowrap">${esc(a.jeton)}</code></td></tr>`).join('')}</tbody></table>`
+    ? `<table><thead><tr><th>Date</th><th>Montant</th><th>kWh</th><th>Payé avec</th><th>Code de recharge</th></tr></thead><tbody>${achats.map((a) =>
+      `<tr><td>${dateFr(a.date)}</td><td>${esc(montantAchat(a))}</td><td>${a.kwh != null ? esc(fmtKwh(a.kwh)) : '—'}</td><td>${esc(a.operateur)}</td><td><code style="font-size:15px;letter-spacing:.06em;white-space:nowrap">${esc(a.jeton)}</code></td></tr>`).join('')}</tbody></table>`
     : '<p class="aide" style="margin:0">Aucun achat pour ce compteur. Utilisez « Acheter du crédit ».</p>';
 }
 
@@ -297,29 +320,67 @@ function afficher(vue) {
 $$('.menu [data-vue]').forEach((b) => b.addEventListener('click', () => afficher(b.dataset.vue)));
 $('#deconnexion').addEventListener('click', () => { session.fermer('client'); location.reload(); });
 
+// ---- Prix en dollars, bureau de change ENK et conseil selon le réseau ----
+const devise = () => $('input[name=devise]:checked').value;
+const operateur = () => $('input[name=operateur]:checked').value;
+const minimum = () => (devise() === 'USD' ? 1 : tarif().tauxEnk);
+function majAchat() {
+  const t = tarif();
+  $('#prix-kwh').innerHTML = `Prix : <strong>${esc(fmtPrix(t))}</strong>`;
+  $('#lbl-montant').textContent = devise() === 'USD' ? 'Montant en dollars' : 'Montant en francs congolais';
+  $('#montant').min = minimum(); $('#montant').step = devise() === 'USD' ? 'any' : '500';
+  $('#montant').placeholder = devise() === 'USD' ? '10' : String(10 * t.tauxEnk);
+  const m = Number($('#montant').value);
+  const c = calculer(m > 0 ? m : 0, devise(), t);
+  $('#recap').innerHTML = m > 0
+    ? `<div><span>Vous recevrez</span><strong>${esc(fmtKwh(c.kwh))}</strong></div>
+       <div><span>${devise() === 'CDF' ? 'Converti en dollars' : 'Équivalent en francs'}</span><strong>${esc(devise() === 'CDF' ? fmtUsd(c.usd) : fmtCdf(c.cdf))}</strong></div>
+       <div><span>Taux ENK</span><strong>${esc(fmtTaux(t.tauxEnk))}</strong></div>`
+    : `<div><span>Exemple</span><strong>10 USD = ${esc(fmtKwh(10 / t.prixKwhUsd))}</strong></div><div><span>Taux ENK</span><strong>${esc(fmtTaux(t.tauxEnk))}</strong></div>`;
+  $('#conseil').innerHTML = `<strong>Conseil de change · ${esc(operateur())}</strong><br>${esc(conseil(operateur(), devise(), c.usd || 10, t))}`;
+  // Bureau de change
+  $('#taux-enk').innerHTML = `<strong>${esc(fmtTaux(t.tauxEnk))}</strong>`;
+  $('#taux-maj').textContent = `Taux appliqué aux paiements en francs sur ce site. Mis à jour le ${new Date(t.maj).toLocaleDateString('fr-FR')}.`;
+  $('#taux-operateurs').innerHTML = OPERATEURS.map((o) => `<tr${o === operateur() ? ' class="choisi"' : ''}><td>${esc(o)}</td><td>${t.operateurs[o] ? esc(fmtTaux(t.operateurs[o])) : '<span class="aide">à vérifier dans le menu ou chez un agent</span>'}</td></tr>`).join('');
+}
+$$('input[name=devise]').forEach((x) => x.addEventListener('change', () => {
+  // On garde la même valeur en passant d'une monnaie à l'autre.
+  const m = Number($('#montant').value), t = tarif();
+  if (m > 0) $('#montant').value = devise() === 'CDF' ? Math.round(m * t.tauxEnk) : Math.round((m / t.tauxEnk) * 100) / 100;
+  majAchat();
+}));
+$('#montant').addEventListener('input', majAchat);
+$('#operateurs').addEventListener('change', majAchat);
+$('#conv-usd').addEventListener('input', (e) => { $('#conv-cdf').value = Math.round((Number(e.target.value) || 0) * tarif().tauxEnk); });
+$('#conv-cdf').addEventListener('input', (e) => { $('#conv-usd').value = Math.round(((Number(e.target.value) || 0) / tarif().tauxEnk) * 100) / 100; });
+$('#conv-cdf').value = tarif().tauxEnk;
+majAchat();
+
 $('#form-credit').addEventListener('submit', (e) => {
   e.preventDefault();
   const montant = Number($('#montant').value);
   const tel = $('#tel-paiement').value.replace(/\D/g, '');
   const msg = $('#msg-credit');
-  if (!(montant >= 1000) || tel.length !== 9) { msg.className = 'erreur'; msg.textContent = 'Montant minimum 1 000 FC et numéro mobile money à 9 chiffres.'; return; }
+  const t = tarif();
+  if (!(montant >= minimum()) || tel.length !== 9) { msg.className = 'erreur'; msg.textContent = `Montant minimum ${devise() === 'USD' ? fmtUsd(1) : fmtCdf(t.tauxEnk)} et numéro mobile money à 9 chiffres.`; return; }
+  const calc = calculer(montant, devise(), t);
   const d = donnees(); const c = compteurActif(d);
   // Code de recharge à 20 chiffres, affiché en 5 groupes de 4 pour faciliter la saisie.
   const jeton = Array.from({ length: 20 }, () => Math.floor(Math.random() * 10)).join('').replace(/(\d{4})(?=\d)/g, '$1 ');
-  d.achats.unshift({ compteur: c.id, montant, operateur: $('input[name=operateur]:checked').value, jeton, date: new Date().toISOString() });
+  d.achats.unshift({ compteur: c.id, montant, devise: devise(), usd: calc.usd, taux: t.tauxEnk, prixKwh: t.prixKwhUsd, kwh: calc.kwh, operateur: operateur(), jeton, date: new Date().toISOString() });
   d.sauver();
   msg.className = '';
   msg.innerHTML = `<div class="jeton-boite">
-    <p style="margin:0 0 4px;font-weight:600">Paiement accepté (démonstration) · ${montant.toLocaleString('fr-FR')} FC · ${esc(c.nom)} ${esc(c.id)}</p>
+    <p style="margin:0 0 4px;font-weight:600">Paiement accepté (démonstration) · ${esc(montantAchat(d.achats[0]))} · ${esc(fmtKwh(calc.kwh))} · ${esc(c.nom)} ${esc(c.id)}</p>
     <p class="aide" style="margin:0">Votre code de recharge (20 chiffres) :</p>
     <div class="jeton" aria-label="Code de recharge ${jeton.replace(/ /g, '')}">${jeton.split(' ').map((g) => `<span>${g}</span>`).join('')}</div>
     <button class="btn clair" type="button" id="copier-jeton">Copier le code</button>
     <ol style="margin:12px 0 0;padding-left:20px;font-size:14px"><li>Tapez les 20 chiffres sur le clavier du compteur.</li><li>Validez avec la touche Entrée (#).</li><li>Le compteur affiche les kWh ajoutés.</li></ol>
-    <p class="aide" style="margin:8px 0 0">Le code reste dans l'historique de votre compteur. Les kWh dépendent du tarif en vigueur : [TARIF À CONFIRMER].</p></div>`;
+    <p class="aide" style="margin:8px 0 0">Le code reste dans l'historique de votre compteur. Tarif appliqué : ${esc(fmtPrix(t))}${devise() === 'CDF' ? ` ; taux ENK : ${esc(fmtTaux(t.tauxEnk))}` : ''}.</p></div>`;
   $('#copier-jeton').addEventListener('click', async (ev) => {
     try { await navigator.clipboard.writeText(jeton.replace(/ /g, '')); ev.target.textContent = 'Code copié'; } catch { ev.target.textContent = 'Copie impossible : recopiez le code'; }
   });
-  e.target.reset(); $('input[name=operateur]').checked = true;
+  e.target.reset(); $('input[name=operateur]').checked = true; majAchat();
 });
 
 $('#form-panne').addEventListener('submit', (e) => {

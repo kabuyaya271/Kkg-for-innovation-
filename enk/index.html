@@ -59,6 +59,17 @@ section h2{font-size:28px}
     </div>
   </section>
 
+  <section id="tarif" style="padding-top:0">
+    <div class="conteneur">
+      <div class="carte tarif-jour">
+        <div><span class="aide">Prix du kWh</span><div class="chiffre" id="t-prix"></div><span class="aide" id="t-prix-note"></span></div>
+        <div><span class="aide">Bureau de change ENK</span><div class="chiffre" id="t-taux"></div><span class="aide" id="t-maj"></span></div>
+        <div><span class="aide">Exemple</span><div class="chiffre" id="t-exemple"></div><span class="aide">Payez en dollars, ou en francs convertis au taux ENK.</span></div>
+        <a class="btn" href="client.html">Acheter du crédit</a>
+      </div>
+    </div>
+  </section>
+
   <section id="pannes" style="background:#fff;border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)">
     <div class="conteneur grille" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px">
       <div>
@@ -97,7 +108,15 @@ section h2{font-size:28px}
 <script type="module">
 import { habiller, esc, $ } from './js/commun.js';
 import { ZONES, BUREAUX, zoneNom } from './js/config.js';
+import { tarif, fmtKwh, fmtTaux } from './js/tarif.js';
 habiller({ demo: true });
+
+const t = tarif();
+$('#t-prix').textContent = `${t.prixKwhUsd.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} USD`;
+$('#t-prix-note').textContent = t.prixAConfirmer ? 'le kWh · tarif à confirmer par ENK' : 'le kWh';
+$('#t-taux').textContent = fmtTaux(t.tauxEnk);
+$('#t-maj').textContent = `Mis à jour le ${new Date(t.maj).toLocaleDateString('fr-FR')}`;
+$('#t-exemple').textContent = `10 USD = ${fmtKwh(10 / t.prixKwhUsd)}`;
 
 const pannes = [
   { zone: 'butembo', lieu: 'Commune de Kimemi', type: 'Panne', etat: 'Équipe en route' },

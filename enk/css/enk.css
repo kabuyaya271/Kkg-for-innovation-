@@ -204,6 +204,22 @@ mark{background:#FFE58A;color:inherit;border-radius:2px;padding:0 1px}
 .exemple .btn.lien{font-variant-numeric:tabular-nums}
 #reconnu .btn.lien{font-size:inherit}
 
+/* Achat de crédit en dollars et bureau de change */
+.achat{display:grid;gap:20px;grid-template-columns:minmax(0,560px) minmax(260px,340px);align-items:start}
+.prix-kwh{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--ok-pale);color:#1D5B3A;font-size:15px}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:-4px 0 16px}
+.recap div{background:var(--fond);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.recap span{font-size:12px;color:var(--gris)}
+.recap strong{font-family:'Space Grotesk',sans-serif;font-size:18px}
+.conseil{margin:-4px 0 16px}
+.change{border-top:6px solid var(--or)}
+.change .taux{font-family:'Space Grotesk',sans-serif;font-size:26px;margin:0;color:var(--vert)}
+.change h3{font-size:15px;margin-top:8px}
+.change tr.choisi td{background:var(--bleu-pale);font-weight:600}
+.tarif-jour{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:center;border-left:6px solid var(--or)}
+.tarif-jour .chiffre{font-size:26px}
+@media (max-width:860px){.achat{grid-template-columns:1fr}}
+
 @media (max-width:720px){
   .panneau{max-width:none;padding:28px 20px}
   .panneau h1{font-size:28px}

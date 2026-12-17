@@ -165,3 +165,15 @@ export const ACTES_RH = [
     NOTIF,
     E('execution', ['rh'], 'Mise à jour de la paie (RH)')] },
 ];
+
+// ---- Tarif et bureau de change ----
+// Le kWh est vendu en dollars. Le client paie en dollars, ou en francs convertis au taux du
+// bureau de change ENK. Les finances proposent un nouveau tarif ou un nouveau taux, la direction
+// (ou un responsable) le valide : voir le module « Finances et achats » de l'intranet.
+// Taux des opérateurs : null tant que les finances ne les ont pas relevés.
+export const TARIF_DEFAUT = {
+  prixKwhUsd: 0.2, prixAConfirmer: true,
+  tauxEnk: 2500, // CDF pour 1 USD
+  operateurs: { 'M-Pesa': null, 'Orange Money': null, 'Airtel Money': null },
+  maj: '2026-12-17',
+};

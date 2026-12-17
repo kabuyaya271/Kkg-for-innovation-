@@ -71,6 +71,8 @@ import { EMPLOYES_DEMO, POSTES, MODULES, NIVEAUX, zoneNom } from './js/config.js
 import { rechercher } from './js/abonnes.js';
 import * as coord from './js/coordination.js';
 import * as dec from './js/decisions.js';
+import { tarif, proposition, historique, proposer, trancher, fmtTaux, fmtPrix } from './js/tarif.js';
+import { OPERATEURS } from './js/config.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
 const lireCode = casesCode($('#code'));
@@ -212,6 +214,32 @@ const VUES = {
       <div id="fiche-client"></div>
       <p class="aide">Abonnés fictifs. Chaque dossier ouvert est enregistré dans le journal de connexion.</p>`;
   },
+  finances({ emp, niveau }) {
+    const t = tarif(), p = proposition(), n = niveau('finances');
+    const peutValider = p && n >= 3 && p.par !== emp.id;
+    const champ = (id, label, val, aide = '') => `<div class="champ"><label for="${id}">${label}</label><input id="${id}" type="number" inputmode="decimal" step="any" min="0" value="${val ?? ''}">${aide ? `<span class="aide">${aide}</span>` : ''}</div>`;
+    return `<h1>Finances et achats</h1><p>Votre niveau : ${pastilleNiveau(n)}</p>
+      <div class="carte"><h2>Tarif et bureau de change en vigueur</h2>
+        <p>Prix : <strong>${esc(fmtPrix(t))}</strong> · Taux ENK : <strong>${esc(fmtTaux(t.tauxEnk))}</strong> · mis à jour le ${new Date(t.maj).toLocaleDateString('fr-FR')}</p>
+        <div class="tableau"><table><thead><tr><th>Bureau de change</th><th>Taux relevé</th></tr></thead><tbody>
+        ${OPERATEURS.map((o) => `<tr><td>${esc(o)}</td><td>${t.operateurs[o] ? esc(fmtTaux(t.operateurs[o])) : 'non relevé'}</td></tr>`).join('')}</tbody></table></div>
+        <p class="aide">Ces valeurs s'affichent sur l'accueil et dans l'espace client, où elles servent au calcul des kWh et aux conseils de change.</p></div>
+      ${p ? `<div class="carte"><h2>Changement proposé par ${esc(EMPLOYES_DEMO.find((x) => x.id === p.par)?.nom || p.par)}</h2>
+        <p>Prix : <strong>${esc(fmtPrix(p))}</strong> · Taux ENK : <strong>${esc(fmtTaux(p.tauxEnk))}</strong><br>${OPERATEURS.map((o) => `${esc(o)} : ${p.operateurs[o] ? esc(fmtTaux(p.operateurs[o])) : 'non relevé'}`).join(' · ')}</p>
+        <p class="aide">Motif : ${esc(p.motif)} · ${dateFr(p.date)}</p>
+        ${peutValider ? `<div class="actions"><button class="btn" type="button" id="valider-tarif">Valider et appliquer</button><button class="btn clair" type="button" id="rejeter-tarif">Rejeter</button></div>`
+          : `<p class="aide">${p.par === emp.id ? 'Une autre personne de niveau Validation doit l’appliquer.' : 'En attente de validation par la direction ou un responsable.'}</p>`}</div>` : ''}
+      ${n >= 2 && !p ? `<form class="carte" id="form-tarif" novalidate style="max-width:640px"><h2>Proposer un nouveau tarif ou un nouveau taux</h2>
+        <div class="grille" style="gap:12px">${champ('n-prix', 'Prix du kWh (USD)', t.prixKwhUsd)}${champ('n-taux', 'Taux ENK (CDF pour 1 USD)', t.tauxEnk)}</div>
+        <p class="legende">Taux relevés chez les opérateurs (CDF pour 1 USD, facultatif)</p>
+        <div class="grille" style="gap:12px">${OPERATEURS.map((o, i) => champ('n-op' + i, esc(o), t.operateurs[o])).join('')}</div>
+        <label class="case"><input type="checkbox" id="n-confirme"${t.prixAConfirmer ? '' : ' checked'}>Ce prix est le tarif officiel d'ENK (sinon il reste marqué « à confirmer »)</label>
+        <div class="champ"><label for="n-motif">Motif</label><input id="n-motif" maxlength="160" placeholder="Ex. : nouveau taux du marché de Butembo"></div>
+        <p id="msg-tarif" role="status"></p><button class="btn" type="submit">Proposer</button>
+        <p class="aide">Le changement s'applique après validation par une autre personne (direction ou responsable).</p></form>` : ''}
+      ${historique().length ? `<div class="carte tableau"><h2>Historique</h2><table><thead><tr><th>Date</th><th>Prix</th><th>Taux ENK</th><th>Proposé par</th><th>Décision</th></tr></thead><tbody>
+        ${historique().map((h) => `<tr><td>${dateFr(h.decideLe)}</td><td>${esc(fmtPrix(h))}</td><td>${esc(fmtTaux(h.tauxEnk))}</td><td>${esc(EMPLOYES_DEMO.find((x) => x.id === h.par)?.nom || h.par)}</td><td><span class="pastille ${h.decision === 'validé' ? 'ok' : 'alerte'}">${esc(h.decision)}</span> ${esc(EMPLOYES_DEMO.find((x) => x.id === h.decidePar)?.nom || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  },
   tableaux() {
     return `<h1>Tableaux de bord</h1><div class="note info">Lecture seule. Les chiffres viendront des systèmes d'exploitation ; aucune commande ne repart vers les centrales ou le réseau.</div>
       <div class="grille">${['Production du jour', 'Pannes ouvertes', 'Taux de recouvrement', 'Clients raccordés'].map((t) => `<div class="carte"><span class="aide">${t}</span><div class="chiffre">[—]</div></div>`).join('')}</div>`;
@@ -242,6 +270,20 @@ function afficher(vue) {
   $$('[data-cloture]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelector('td:last-child').innerHTML = '<span class="pastille ok">Clôturé</span>'; }));
   if (vue === 'clients') initRecherche(ctx);
   if (vue === 'coordination') coord.monter();
+  const ft = $('#form-tarif');
+  if (ft) ft.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const m = $('#msg-tarif'), num = (id) => { const v = parseFloat($(id).value); return v > 0 ? v : null; };
+    const prix = num('#n-prix'), taux = num('#n-taux'), motif = $('#n-motif').value.trim();
+    if (!prix || !taux) { m.className = 'erreur'; m.textContent = 'Indiquez le prix du kWh et le taux ENK.'; return; }
+    if (motif.length < 5) { m.className = 'erreur'; m.textContent = 'Indiquez le motif du changement.'; return; }
+    proposer({ prixKwhUsd: prix, prixAConfirmer: !$('#n-confirme').checked, tauxEnk: taux,
+      operateurs: Object.fromEntries(OPERATEURS.map((o, i) => [o, num('#n-op' + i)])) }, ctx.emp.id, motif);
+    noter({ compte: ctx.emp.id, espace: 'employes', resultat: 'tarif proposé', detail: `${prix} USD/kWh · ${taux} CDF/USD` });
+    afficher('finances');
+  });
+  $('#valider-tarif')?.addEventListener('click', () => { trancher(true, ctx.emp.id); noter({ compte: ctx.emp.id, espace: 'employes', resultat: 'tarif validé', detail: 'bureau de change' }); afficher('finances'); });
+  $('#rejeter-tarif')?.addEventListener('click', () => { trancher(false, ctx.emp.id); noter({ compte: ctx.emp.id, espace: 'employes', resultat: 'tarif rejeté', detail: 'bureau de change' }); afficher('finances'); });
   if (vue === 'decisions') { if (ctx.restreint) { afficher('accueil'); return; } dec.monter(); }
   $$('#contenu [data-ecrire]').forEach((b) => b.addEventListener('click', () => coord.ecrireA(b.dataset.ecrire)));
 }
