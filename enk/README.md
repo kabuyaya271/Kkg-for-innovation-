@@ -38,7 +38,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 ## Avant une mise en ligne
 
 - Faire confirmer par ENK les adresses et numéros de `js/config.js` (`verifie: false`) : ils viennent d'une recherche par assistant IA.
-- Faire confirmer par ENK le prix du kWh en dollars (0,20 USD en démonstration) et relever les taux des bureaux de change M-Pesa, Orange Money et Airtel Money.
+- Tarif Ménage monophasé relevé sur un reçu ENK (0,33 USD le kWh hors TVA, TVA 16 %) : faire confirmer les autres catégories (triphasé, commerce, industrie) et relever les taux des bureaux de change M-Pesa, Orange Money et Airtel Money.
 - Faire fixer par ENK les frais de raccordement, les délais des étapes d'abonnement et les délais de réponse du service client (`js/config.js`), ainsi que les horaires du centre d'appels.
 - Compléter les champs entre crochets ( adresse du siège, chiffres des tableaux de bord).
 - La base des abonnés doit rester sur le serveur : le navigateur ne reçoit que la réponse à une recherche autorisée, jamais la liste complète.
