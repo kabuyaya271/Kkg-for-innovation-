@@ -47,6 +47,8 @@ export function habiller({ demo = true } = {}) {
     <div class="bas">ENK ne vous demandera jamais votre code PIN mobile money. Centre d'appels : numéros des bureaux ci-dessus (à confirmer).</div>
   </div>`;
   document.body.append(pied);
+  // Animations chargées après le contenu de la page (le module de la page a fini de s'exécuter).
+  import('./animations.js').then((m) => m.animer()).catch(() => {});
 }
 
 // ---- Appareil et journal de connexion ----
