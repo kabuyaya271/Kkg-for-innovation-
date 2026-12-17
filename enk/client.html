@@ -196,7 +196,7 @@ function rendreAccueil() {
   $('#dernier').textContent = achats[0] ? `${achats[0].montant.toLocaleString('fr-FR')} FC` : 'Aucun';
   $('#historique').innerHTML = achats.length
     ? `<table><thead><tr><th>Date</th><th>Montant</th><th>Payé avec</th><th>Code de recharge</th></tr></thead><tbody>${achats.map((a) =>
-      `<tr><td>${dateFr(a.date)}</td><td>${a.montant.toLocaleString('fr-FR')} FC</td><td>${esc(a.operateur)}</td><td><code>${esc(a.jeton)}</code></td></tr>`).join('')}</tbody></table>`
+      `<tr><td>${dateFr(a.date)}</td><td>${a.montant.toLocaleString('fr-FR')} FC</td><td>${esc(a.operateur)}</td><td><code style="font-size:15px;letter-spacing:.06em;white-space:nowrap">${esc(a.jeton)}</code></td></tr>`).join('')}</tbody></table>`
     : '<p class="aide" style="margin:0">Aucun achat pour ce compteur. Utilisez « Acheter du crédit ».</p>';
 }
 
@@ -221,11 +221,21 @@ $('#form-credit').addEventListener('submit', (e) => {
   const msg = $('#msg-credit');
   if (!(montant >= 1000) || tel.length !== 9) { msg.className = 'erreur'; msg.textContent = 'Montant minimum 1 000 FC et numéro mobile money à 9 chiffres.'; return; }
   const d = donnees(); const c = compteurActif(d);
-  const jeton = Array.from({ length: 5 }, () => String(Math.floor(1000 + Math.random() * 9000))).join(' ');
+  // Code de recharge à 20 chiffres, affiché en 5 groupes de 4 pour faciliter la saisie.
+  const jeton = Array.from({ length: 20 }, () => Math.floor(Math.random() * 10)).join('').replace(/(\d{4})(?=\d)/g, '$1 ');
   d.achats.unshift({ compteur: c.id, montant, operateur: $('input[name=operateur]:checked').value, jeton, date: new Date().toISOString() });
   d.sauver();
-  msg.className = 'note ok';
-  msg.innerHTML = `Paiement accepté (démonstration). Code de recharge pour ${esc(c.nom)} : <strong style="font-size:18px">${jeton}</strong><br>Tapez-le sur votre compteur. Les kWh correspondants dépendent du tarif en vigueur : [TARIF À CONFIRMER].`;
+  msg.className = '';
+  msg.innerHTML = `<div class="jeton-boite">
+    <p style="margin:0 0 4px;font-weight:600">Paiement accepté (démonstration) · ${montant.toLocaleString('fr-FR')} FC · ${esc(c.nom)} ${esc(c.id)}</p>
+    <p class="aide" style="margin:0">Votre code de recharge (20 chiffres) :</p>
+    <div class="jeton" aria-label="Code de recharge ${jeton.replace(/ /g, '')}">${jeton.split(' ').map((g) => `<span>${g}</span>`).join('')}</div>
+    <button class="btn clair" type="button" id="copier-jeton">Copier le code</button>
+    <ol style="margin:12px 0 0;padding-left:20px;font-size:14px"><li>Tapez les 20 chiffres sur le clavier du compteur.</li><li>Validez avec la touche Entrée (#).</li><li>Le compteur affiche les kWh ajoutés.</li></ol>
+    <p class="aide" style="margin:8px 0 0">Le code reste dans l'historique de votre compteur. Les kWh dépendent du tarif en vigueur : [TARIF À CONFIRMER].</p></div>`;
+  $('#copier-jeton').addEventListener('click', async (ev) => {
+    try { await navigator.clipboard.writeText(jeton.replace(/ /g, '')); ev.target.textContent = 'Code copié'; } catch { ev.target.textContent = 'Copie impossible : recopiez le code'; }
+  });
   e.target.reset(); $('input[name=operateur]').checked = true;
 });
 

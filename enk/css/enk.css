@@ -110,6 +110,11 @@ th{font-size:13px;color:var(--gris);font-weight:600}
 .contenu h1{font-size:28px;margin:0}
 .chiffre{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--encre)}
 
+/* Code de recharge */
+.jeton-boite{border:2px solid var(--ok);background:var(--ok-pale);border-radius:14px;padding:18px}
+.jeton{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.jeton span{font-family:'Space Grotesk',ui-monospace,monospace;font-size:28px;font-weight:700;letter-spacing:.08em;background:#fff;border:1px solid var(--bord-champ);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}
+
 /* Pied de page */
 .pied-site{background:var(--vert);color:#D4E8D2;margin-top:48px;padding:40px 0 24px;font-size:14px}
 .pied-site a{color:#fff}
