@@ -65,6 +65,7 @@ export const EMPLOYES_DEMO = [
   { id: 'EMP-0330', nom: 'Opérateur centre de conduite (démo)', poste: 'operateur', zone: 'butembo' },
   { id: 'EMP-0748', nom: 'Ingénieur réseau (démo)', poste: 'ingenieur', zone: 'butembo' },
   { id: 'EMP-0561', nom: 'Technicien réseau Beni (démo)', poste: 'technicien', zone: 'beni-ville' },
+  { id: 'EMP-0880', nom: 'Agent finances (démo)', poste: 'finances', zone: 'butembo' },
 ];
 
 // ---- Coordination entre postes : dialogue, demandes d'aide, supervision, cellule de crise ----
@@ -106,3 +107,61 @@ export const PONT_TELEPHONIQUE = '[NUMÉRO DU PONT TÉLÉPHONIQUE]';
 
 export const LANGUES = ['Français', 'Kiswahili', 'Kinande', 'Lingala'];
 export const OPERATEURS = ['M-Pesa', 'Orange Money', 'Airtel Money'];
+
+
+// ---- Pouvoirs de décision sur le personnel (document « Habilitations par poste », partie Pouvoirs) ----
+// Une habilitation donne accès à des informations ; un pouvoir engage ENK et la personne concernée.
+// Les pouvoirs viennent des statuts et des délégations écrites du directeur général : le site fait
+// seulement respecter le circuit et en garde la trace. Valeurs entre crochets : à fixer par ENK.
+export const SEUIL_PRESTATAIRE = { montant: 500, devise: 'USD', aFixer: true };
+export const DELAI_CONFIRMATION_H = 48; // suspension de précaution : à confirmer avec un juriste
+
+// Étapes : avis (favorable / défavorable), controle (conforme / non conforme : dossier classé),
+// decision (accordé / refusé), confirmation (confirmée / levée), notification (automatique : l'agent
+// est informé et peut répondre par écrit), execution (fait).
+const E = (type, postes, libelle, opts = {}) => ({ type, postes, libelle, ...opts });
+const NOTIF = E('notification', [], "Notification écrite à l'agent (droit de réponse)");
+const PROPOSENT = ['responsable', 'direction'];
+export const ACTES_RH = [
+  { id: 'recrutement', nom: 'Recruter un agent', cible: 'nouveau', proposent: PROPOSENT, circuit: [
+    E('controle', ['rh'], 'Organisation et contrôle du recrutement (RH)'),
+    E('avis', ['finances'], 'Avis sur le budget (finances)'),
+    E('decision', ['direction'], 'Décision et signature du contrat (directeur général)'),
+    E('execution', ['rh'], 'Dossier du personnel et compte intranet (RH)')] },
+  { id: 'prestataire', nom: 'Engager un journalier, un stagiaire ou un prestataire', cible: 'nouveau', montant: true, proposent: PROPOSENT, circuit: [
+    E('avis', ['finances'], 'Budget et mise en concurrence (finances)'),
+    E('decision', ['direction'], 'Décision', { sousSeuil: ['responsable'] }),
+    E('execution', ['rh'], 'Contrat et accès temporaire, fermé à la fin du contrat (RH)')] },
+  { id: 'avertissement', nom: 'Avertissement ou blâme', cible: 'agent', proposent: PROPOSENT, circuit: [
+    E('controle', ['rh'], 'Contrôle de la procédure (RH)'),
+    E('decision', ['responsable', 'direction'], 'Décision du responsable hiérarchique', { proposeur: true }),
+    NOTIF] },
+  { id: 'suspension', nom: 'Suspension de précaution (danger, fraude, vol de courant)', cible: 'agent', immediate: true, proposent: PROPOSENT, circuit: [
+    E('execution', ['securite'], 'Suspension des accès informatiques (sécurité informatique)'),
+    NOTIF,
+    E('confirmation', ['direction'], `Confirmation par le directeur général sous ${DELAI_CONFIRMATION_H} h`, { delai: DELAI_CONFIRMATION_H }),
+    E('controle', ['rh'], 'Contrôle de la procédure (RH)')] },
+  { id: 'miseapied', nom: 'Mise à pied disciplinaire', cible: 'agent', proposent: PROPOSENT, circuit: [
+    E('controle', ['rh'], "Audition de l'agent et contrôle de la procédure (RH)", { audition: true }),
+    E('decision', ['direction'], 'Décision (directeur général)'),
+    NOTIF,
+    E('execution', ['rh'], 'Application sur la paie (RH)')] },
+  { id: 'licenciement', nom: 'Licenciement', cible: 'agent', proposent: PROPOSENT, circuit: [
+    E('controle', ['rh'], "Instruction : motif écrit, entretien avec l'agent, préavis (RH)", { audition: true }),
+    E('avis', ['rh'], 'Avis juridique (juriste, saisi par les RH)'),
+    E('avis', ['finances'], 'Décompte final (finances)'),
+    E('decision', ['direction'], 'Décision et signature (directeur général)'),
+    NOTIF,
+    E('execution', ['securite'], 'Fermeture des accès le dernier jour (sécurité informatique)'),
+    E('execution', ['rh'], 'Solde de tout compte et certificat de travail (RH)')] },
+  { id: 'mutation', nom: 'Mutation ou changement de zone', cible: 'agent', proposent: PROPOSENT, circuit: [
+    E('avis', ['rh'], 'Avis (RH)'),
+    E('decision', ['direction'], 'Décision (directeur général)'),
+    NOTIF] },
+  { id: 'promotion', nom: 'Promotion ou augmentation', cible: 'agent', proposent: PROPOSENT, circuit: [
+    E('avis', ['rh'], 'Avis (RH)'),
+    E('avis', ['finances'], 'Avis sur le budget (finances)'),
+    E('decision', ['direction'], 'Décision (directeur général)'),
+    NOTIF,
+    E('execution', ['rh'], 'Mise à jour de la paie (RH)')] },
+];

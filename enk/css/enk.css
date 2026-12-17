@@ -182,6 +182,16 @@ mark{background:#FFE58A;color:inherit;border-radius:2px;padding:0 1px}
 .convocation{border:0;border-top:6px solid var(--alerte);border-radius:16px;padding:24px;max-width:480px;width:calc(100vw - 32px)}
 .convocation::backdrop{background:rgba(15,27,45,.6)}
 .convocation h2{font-size:22px;margin-top:12px}
+.circuit{list-style:none;padding:0;margin:16px 0;display:flex;flex-direction:column;gap:0;font-size:14px}
+.circuit li{position:relative;padding:0 0 14px 28px;border-left:2px solid var(--bord);margin-left:8px}
+.circuit li::before{content:"";position:absolute;left:-9px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--bord-champ)}
+.circuit li.fait::before{background:var(--ok);border-color:var(--ok)}
+.circuit li.encours::before{background:var(--or);border-color:#C9A52C}
+.circuit li:last-child{border-left-color:transparent}
+.etape-form{border-top:1px solid var(--bord);padding-top:16px;margin-top:8px}
+.etape-form h3{font-size:17px}
+.dossier{border:2px solid var(--bleu)}
+.demande.choisi{border-color:var(--bleu);background:var(--bleu-pale)}
 @media (max-width:860px){.coord-grille{grid-template-columns:1fr}}
 
 @media (max-width:720px){

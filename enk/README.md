@@ -14,6 +14,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - `js/config.js` : coordonnées, zones, matrice des habilitations par poste, comptes de démonstration.
 - `js/abonnes.js` : base des abonnés de démonstration (120 abonnés fictifs) et recherche au fil de la frappe.
 - `js/coordination.js` : présence, messagerie, demandes d'aide et d'accord, supervision, cellule de crise.
+- `js/decisions.js` : décisions sur le personnel (recrutement, prestataires, sanctions, suspension, licenciement, mutation, promotion) et délégations de pouvoir.
 - `js/commun.js` : en-tête, pied de page, codes à usage unique simulés, sessions, journal de connexion.
 
 ## Démonstration
@@ -24,6 +25,7 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - Espace client : `81 234 5678` est un abonné de démonstration ; on peut aussi se connecter avec un numéro de compteur. Aucun nom n'est affiché avant la vérification du code.
 - Intranet, module « Dossiers clients » : recherche au fil de la frappe (nom, n° de client, de compteur ou de téléphone), limitée à la zone de l'agent ; chaque dossier ouvert est journalisé.
 - Coordination et crise : ouvrez deux onglets avec deux comptes (par ex. `EMP-0520` technicien et `EMP-0330` centre de conduite) pour dialoguer, demander un renfort, convoquer ou rejoindre une cellule de crise (`EMP-0101`, `EMP-0215`, `EMP-0330`, `EMP-0007` peuvent convoquer).
+- Décisions RH : `EMP-0215` (responsable) ouvre un dossier, `EMP-0633` (RH) contrôle, `EMP-0880` (finances) donne son avis, `EMP-0101` (direction) décide, `EMP-0007` (sécurité) ferme les accès ; l'agent concerné reçoit la notification et peut répondre.
 - Un appareil personnel, ou une connexion hors du bureau sans VPN, ferme les modules sensibles.
 - Données, offres, pannes et personnes : fictives. Tout est stocké dans le navigateur.
 
@@ -32,5 +34,6 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - Faire confirmer par ENK les adresses et numéros de `js/config.js` (`verifie: false`) : ils viennent d'une recherche par assistant IA.
 - Compléter les champs entre crochets (tarif, adresse du siège, chiffres des tableaux de bord).
 - La base des abonnés doit rester sur le serveur : le navigateur ne reçoit que la réponse à une recherche autorisée, jamais la liste complète.
+- Décisions RH : faire fixer par ENK le seuil de dépense du responsable et le délai de confirmation d'une suspension (`js/config.js`), et valider les circuits avec un juriste.
 - Coordination : serveur de messagerie en temps réel, audio à faible débit (WebRTC), pont téléphonique et SMS de secours pour les personnes hors ligne.
 - Remplacer la simulation par un vrai serveur : envoi de SMS, comptes, base de données, paiement mobile money.
