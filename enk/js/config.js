@@ -172,8 +172,14 @@ export const ACTES_RH = [
 // bureau de change ENK. Les finances proposent un nouveau tarif ou un nouveau taux, la direction
 // (ou un responsable) le valide : voir le module « Finances et achats » de l'intranet.
 // Taux des opérateurs : null tant que les finances ne les ont pas relevés.
+// Prix et TVA relevés sur un reçu CashPower ENK du 16/12/2026 (tarif Ménage monophasé) :
+// 30,00 $ encaissés = 25,86 $ hors taxe à 0,33 $/kWh (78,4 kWh) + 4,14 $ de TVA à 16 %.
+// Les autres catégories (triphasé, commerce, industrie) restent à confirmer par ENK.
 export const TARIF_DEFAUT = {
-  prixKwhUsd: 0.2, prixAConfirmer: true,
+  prixKwhUsd: 0.33, // hors TVA
+  tva: 0.16,
+  categorie: 'Ménage monophasé',
+  prixAConfirmer: false,
   tauxEnk: 2500, // CDF pour 1 USD
   operateurs: { 'M-Pesa': null, 'Orange Money': null, 'Airtel Money': null },
   maj: '2026-12-17',

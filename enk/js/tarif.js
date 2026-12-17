@@ -33,12 +33,16 @@ export const fmtUsd = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 
 export const fmtCdf = (n) => Math.round(n).toLocaleString('fr-FR') + ' CDF';
 export const fmtKwh = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kWh';
 export const fmtTaux = (n) => `${Math.round(n).toLocaleString('fr-FR')} CDF = 1 USD`;
-export const fmtPrix = (t) => `${t.prixKwhUsd.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })} USD le kWh${t.prixAConfirmer ? ' [tarif à confirmer par ENK]' : ''}`;
+export const fmtPct = (x) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+export const fmtPrix = (t) => `${t.prixKwhUsd.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })} USD le kWh hors TVA${t.tva ? ` (TVA ${fmtPct(t.tva)})` : ''}${t.categorie ? ` · tarif ${t.categorie}` : ''}${t.prixAConfirmer ? ' [tarif à confirmer par ENK]' : ''}`;
 
-// Montant payé (en USD ou en CDF) → dollars, kWh et équivalent en francs au taux ENK.
+// Montant payé (en USD ou en CDF) → dollars, part hors taxe, TVA, kWh et équivalent en francs.
+// Comme sur le reçu ENK : le montant encaissé est TTC ; la TVA est retirée avant de compter les kWh.
 export function calculer(montant, devise, t = tarif()) {
   const usd = devise === 'CDF' ? montant / t.tauxEnk : montant;
-  return { usd, cdf: usd * t.tauxEnk, kwh: usd / t.prixKwhUsd };
+  const ht = Math.round((usd / (1 + (t.tva || 0))) * 100) / 100;
+  const tva = Math.round((usd - ht) * 100) / 100;
+  return { usd, cdf: usd * t.tauxEnk, ht, tva, kwh: Math.round((ht / t.prixKwhUsd) * 10) / 10 };
 }
 
 // Conseil de change selon le réseau choisi pour payer. Pour changer des francs en dollars,

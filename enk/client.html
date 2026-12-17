@@ -162,7 +162,7 @@
 <script type="module">
 import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, dernieresConnexions, masquer, ARCS } from './js/commun.js';
 import { LANGUES, OPERATEURS, ZONES, zoneNom } from './js/config.js';
-import { tarif, calculer, conseil, fmtUsd, fmtCdf, fmtKwh, fmtTaux, fmtPrix } from './js/tarif.js';
+import { tarif, calculer, conseil, fmtUsd, fmtCdf, fmtKwh, fmtTaux, fmtPrix, fmtPct } from './js/tarif.js';
 import { ABONNES, parTelephone, parCompteur, rattacher, EXEMPLES } from './js/abonnes.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
@@ -288,6 +288,24 @@ function ouvrirEspace() {
 function compteurActif(d) { return d.compteurs[d.actif]; }
 
 // Montant d'un achat : en dollars, avec les francs payés s'il y a eu conversion (anciens achats : en FC).
+// Reçu au format des tickets ENK (CashPower) : montant encaissé TTC, unités, tarif, TVA, arriérés.
+const n2 = (x) => x.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function recuHtml(a, c) {
+  const dt = new Date(a.date);
+  const L = (g, dr = '') => `<div><span>${g}</span><span>${dr}</span></div>`;
+  return `<div class="recu" aria-label="Reçu de recharge">
+    <p class="recu-tete">ENK<br><span>Énergie du Nord-Kivu</span></p>
+    ${L(dt.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }), dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))}<hr>
+    ${L('N° de reçu', esc(a.recu || '—'))}${L('N° du compteur', esc(c.id))}<p class="recu-nom">${esc(abonneSession()?.nom || '')}</p><p>${esc(c.nom)} · ${esc(c.quartier || '')}</p><hr>
+    <p class="recu-titre">Crédit d'électricité</p>${L('Numéro jeton', a.numJeton || 1)}
+    <p class="recu-jeton">${esc(a.jeton)}</p><hr>
+    ${L('Montant encaissé', esc(montantAchat(a)))}${a.devise === 'CDF' ? L('Converti au taux ENK', esc(fmtUsd(a.usd))) : ''}
+    ${L('Total unités', esc(fmtKwh(a.kwh)))}${L('Valeur totale', n2(a.usd) + ' $')}<hr>
+    ${L(`Tarif ${esc(a.categorie || '')} @ ${n2(a.prixKwh)}/kWh`, a.ht != null ? n2(a.ht) : '—')}
+    ${L(`TVA @ ${esc(fmtPct(a.tauxTva || 0))}`, a.tva != null ? n2(a.tva) : '—')}<hr>
+    ${L('Arriérés en suspens', '0,00 $')}<hr>
+    ${L('Payé avec', esc(a.operateur))}<p class="recu-pied">Démonstration · reçu non valable</p></div>`;
+}
 const montantAchat = (a) => a.usd == null ? `${a.montant.toLocaleString('fr-FR')} FC`
   : a.devise === 'CDF' ? `${fmtUsd(a.usd)} (${fmtCdf(a.montant)})` : fmtUsd(a.usd);
 
@@ -335,9 +353,10 @@ function majAchat() {
   const c = calculer(m > 0 ? m : 0, devise(), t);
   $('#recap').innerHTML = m > 0
     ? `<div><span>Vous recevrez</span><strong>${esc(fmtKwh(c.kwh))}</strong></div>
+       <div><span>Dont TVA ${esc(fmtPct(t.tva || 0))}</span><strong>${esc(fmtUsd(c.tva))}</strong></div>
        <div><span>${devise() === 'CDF' ? 'Converti en dollars' : 'Équivalent en francs'}</span><strong>${esc(devise() === 'CDF' ? fmtUsd(c.usd) : fmtCdf(c.cdf))}</strong></div>
        <div><span>Taux ENK</span><strong>${esc(fmtTaux(t.tauxEnk))}</strong></div>`
-    : `<div><span>Exemple</span><strong>10 USD = ${esc(fmtKwh(10 / t.prixKwhUsd))}</strong></div><div><span>Taux ENK</span><strong>${esc(fmtTaux(t.tauxEnk))}</strong></div>`;
+    : `<div><span>Exemple</span><strong>10 USD = ${esc(fmtKwh(calculer(10, 'USD', t).kwh))}</strong></div><div><span>Taux ENK</span><strong>${esc(fmtTaux(t.tauxEnk))}</strong></div>`;
   $('#conseil').innerHTML = `<strong>Conseil de change · ${esc(operateur())}</strong><br>${esc(conseil(operateur(), devise(), c.usd || 10, t))}`;
   // Bureau de change
   $('#taux-enk').innerHTML = `<strong>${esc(fmtTaux(t.tauxEnk))}</strong>`;
@@ -368,7 +387,9 @@ $('#form-credit').addEventListener('submit', (e) => {
   const d = donnees(); const c = compteurActif(d);
   // Code de recharge à 20 chiffres, affiché en 5 groupes de 4 pour faciliter la saisie.
   const jeton = Array.from({ length: 20 }, () => Math.floor(Math.random() * 10)).join('').replace(/(\d{4})(?=\d)/g, '$1 ');
-  d.achats.unshift({ compteur: c.id, montant, devise: devise(), usd: calc.usd, taux: t.tauxEnk, prixKwh: t.prixKwhUsd, kwh: calc.kwh, operateur: operateur(), jeton, date: new Date().toISOString() });
+  const numJeton = d.achats.filter((a) => a.compteur === c.id).length + 1;
+  const recu = `${String(Math.floor(Math.random() * 90000) + 10000)}/${String(Date.now()).slice(-6)}`;
+  d.achats.unshift({ compteur: c.id, montant, devise: devise(), usd: calc.usd, ht: calc.ht, tva: calc.tva, tauxTva: t.tva, categorie: t.categorie, taux: t.tauxEnk, prixKwh: t.prixKwhUsd, kwh: calc.kwh, operateur: operateur(), jeton, numJeton, recu, date: new Date().toISOString() });
   d.sauver();
   msg.className = '';
   msg.innerHTML = `<div class="jeton-boite">
@@ -377,7 +398,10 @@ $('#form-credit').addEventListener('submit', (e) => {
     <div class="jeton" aria-label="Code de recharge ${jeton.replace(/ /g, '')}">${jeton.split(' ').map((g) => `<span>${g}</span>`).join('')}</div>
     <button class="btn clair" type="button" id="copier-jeton">Copier le code</button>
     <ol style="margin:12px 0 0;padding-left:20px;font-size:14px"><li>Tapez les 20 chiffres sur le clavier du compteur.</li><li>Validez avec la touche Entrée (#).</li><li>Le compteur affiche les kWh ajoutés.</li></ol>
-    <p class="aide" style="margin:8px 0 0">Le code reste dans l'historique de votre compteur. Tarif appliqué : ${esc(fmtPrix(t))}${devise() === 'CDF' ? ` ; taux ENK : ${esc(fmtTaux(t.tauxEnk))}` : ''}.</p></div>`;
+    <p class="aide" style="margin:8px 0 0">Le code reste dans l'historique de votre compteur. Tarif appliqué : ${esc(fmtPrix(t))}${devise() === 'CDF' ? ` ; taux ENK : ${esc(fmtTaux(t.tauxEnk))}` : ''}.</p>
+    <details class="recu-details"><summary>Voir le reçu</summary>${recuHtml(d.achats[0], c)}
+      <button class="btn clair" type="button" id="imprimer-recu">Imprimer le reçu</button></details></div>`;
+  $('#imprimer-recu').addEventListener('click', () => window.print());
   $('#copier-jeton').addEventListener('click', async (ev) => {
     try { await navigator.clipboard.writeText(jeton.replace(/ /g, '')); ev.target.textContent = 'Code copié'; } catch { ev.target.textContent = 'Copie impossible : recopiez le code'; }
   });

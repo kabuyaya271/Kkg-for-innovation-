@@ -123,6 +123,13 @@ mark{background:#FFE58A;color:inherit;border-radius:2px;padding:0 1px}
 /* Code de recharge */
 .jeton-boite{border:2px solid var(--ok);background:var(--ok-pale);border-radius:14px;padding:18px}
 .jeton{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.recu-details{margin-top:12px}.recu-details summary{cursor:pointer;font-weight:600}
+.recu{max-width:320px;margin:12px 0;background:#fff;border:1px dashed var(--bord-champ);border-radius:6px;padding:16px 18px;font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:13px;line-height:1.5;color:#111}
+.recu>div{display:flex;justify-content:space-between;gap:12px}.recu hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.recu p{margin:0}.recu-tete{text-align:center;font-weight:700;font-size:16px}.recu-tete span{font-weight:400;font-size:12px}
+.recu-titre{text-align:center}.recu-nom{text-transform:uppercase}.recu-jeton{text-align:center;font-size:17px;font-weight:700;letter-spacing:.06em;border:1px dashed #999;padding:8px 4px;margin:6px 0!important}
+.recu-pied{text-align:center;font-size:11px;color:#666;margin-top:8px!important}
+@media print{body *{visibility:hidden}.recu,.recu *{visibility:visible}.recu{position:absolute;left:0;top:0;border:0}}
 .jeton span{font-family:'Space Grotesk',ui-monospace,monospace;font-size:28px;font-weight:700;letter-spacing:.08em;background:#fff;border:1px solid var(--bord-champ);border-radius:8px;padding:6px 10px;font-variant-numeric:tabular-nums}
 
 /* Pied de page */

@@ -237,7 +237,7 @@ const VUES = {
         ${peutValider ? `<div class="actions"><button class="btn" type="button" id="valider-tarif">Valider et appliquer</button><button class="btn clair" type="button" id="rejeter-tarif">Rejeter</button></div>`
           : `<p class="aide">${p.par === emp.id ? 'Une autre personne de niveau Validation doit l’appliquer.' : 'En attente de validation par la direction ou un responsable.'}</p>`}</div>` : ''}
       ${n >= 2 && !p ? `<form class="carte" id="form-tarif" novalidate style="max-width:640px"><h2>Proposer un nouveau tarif ou un nouveau taux</h2>
-        <div class="grille" style="gap:12px">${champ('n-prix', 'Prix du kWh (USD)', t.prixKwhUsd)}${champ('n-taux', 'Taux ENK (CDF pour 1 USD)', t.tauxEnk)}</div>
+        <div class="grille" style="gap:12px">${champ('n-prix', 'Prix du kWh hors TVA (USD)', t.prixKwhUsd)}${champ('n-tva', 'TVA (%)', Math.round((t.tva || 0) * 1000) / 10)}${champ('n-taux', 'Taux ENK (CDF pour 1 USD)', t.tauxEnk)}</div>
         <p class="legende">Taux relevés chez les opérateurs (CDF pour 1 USD, facultatif)</p>
         <div class="grille" style="gap:12px">${OPERATEURS.map((o, i) => champ('n-op' + i, esc(o), t.operateurs[o])).join('')}</div>
         <label class="case"><input type="checkbox" id="n-confirme"${t.prixAConfirmer ? '' : ' checked'}>Ce prix est le tarif officiel d'ENK (sinon il reste marqué « à confirmer »)</label>
@@ -285,7 +285,9 @@ function afficher(vue) {
     const prix = num('#n-prix'), taux = num('#n-taux'), motif = $('#n-motif').value.trim();
     if (!prix || !taux) { m.className = 'erreur'; m.textContent = 'Indiquez le prix du kWh et le taux ENK.'; return; }
     if (motif.length < 5) { m.className = 'erreur'; m.textContent = 'Indiquez le motif du changement.'; return; }
-    proposer({ prixKwhUsd: prix, prixAConfirmer: !$('#n-confirme').checked, tauxEnk: taux,
+    const tvaPct = parseFloat($('#n-tva').value);
+    if (!(tvaPct >= 0 && tvaPct < 100)) { m.className = 'erreur'; m.textContent = 'Indiquez le taux de TVA (16 pour 16 %).'; return; }
+    proposer({ prixKwhUsd: prix, tva: tvaPct / 100, categorie: tarif().categorie, prixAConfirmer: !$('#n-confirme').checked, tauxEnk: taux,
       operateurs: Object.fromEntries(OPERATEURS.map((o, i) => [o, num('#n-op' + i)])) }, ctx.emp.id, motif);
     noter({ compte: ctx.emp.id, espace: 'employes', resultat: 'tarif proposé', detail: `${prix} USD/kWh · ${taux} CDF/USD` });
     afficher('finances');

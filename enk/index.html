@@ -109,15 +109,15 @@ section h2{font-size:28px}
 <script type="module">
 import { habiller, esc, $ } from './js/commun.js';
 import { ZONES, BUREAUX, zoneNom } from './js/config.js';
-import { tarif, fmtKwh, fmtTaux } from './js/tarif.js';
+import { tarif, fmtKwh, fmtTaux, calculer } from './js/tarif.js';
 habiller({ demo: true });
 
 const t = tarif();
 $('#t-prix').textContent = `${t.prixKwhUsd.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} USD`;
-$('#t-prix-note').textContent = t.prixAConfirmer ? 'le kWh · tarif à confirmer par ENK' : 'le kWh';
+$('#t-prix-note').textContent = `le kWh hors TVA${t.tva ? ` · TVA ${Math.round(t.tva * 100)} %` : ''}${t.categorie ? ` · ${t.categorie}` : ''}${t.prixAConfirmer ? ' · tarif à confirmer par ENK' : ''}`;
 $('#t-taux').textContent = fmtTaux(t.tauxEnk);
 $('#t-maj').textContent = `Mis à jour le ${new Date(t.maj).toLocaleDateString('fr-FR')}`;
-$('#t-exemple').textContent = `10 USD = ${fmtKwh(10 / t.prixKwhUsd)}`;
+$('#t-exemple').textContent = `10 USD = ${fmtKwh(calculer(10, 'USD', t).kwh)}`;
 
 const pannes = [
   { zone: 'butembo', lieu: 'Commune de Kimemi', type: 'Panne', etat: 'Équipe en route' },
