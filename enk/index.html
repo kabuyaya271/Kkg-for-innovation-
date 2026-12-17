@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Énergie du Nord-Kivu — l'électricité pour tous</title>
+<meta name="description" content="Énergie du Nord-Kivu (ENK) fournit l'électricité à Butembo, Beni, Lubero et dans le territoire de Beni. Achat de crédit, pannes, branchements, recrutement.">
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+<style>
+.hero{background:var(--vert);color:#fff;position:relative;overflow:hidden}
+.hero .conteneur{display:flex;flex-wrap:wrap;gap:32px;align-items:center;padding-top:56px;padding-bottom:56px;position:relative}
+.hero .texte{flex:1 1 420px}
+.hero h1{font-size:clamp(34px,5vw,52px);color:#fff}
+.hero p{font-size:18px;color:#D4E8D2;max-width:560px}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero .carte-logo{flex:0 1 320px;background:#fff;border-radius:20px;padding:24px;display:flex;align-items:center;justify-content:center}
+.hero svg.fond{position:absolute;right:-220px;bottom:-160px;width:760px;height:420px;opacity:.18;pointer-events:none}
+section{padding:48px 0}
+section h2{font-size:28px}
+.services a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--encre);background:#fff;border:1px solid var(--bord);border-radius:16px;padding:22px;min-height:150px}
+.services a:hover{border-color:var(--bleu);box-shadow:0 4px 16px rgba(23,107,163,.12)}
+.services svg{width:28px;height:28px}
+.services strong{font-size:17px}
+.services span{font-size:14px;color:var(--texte)}
+.zone{border-top:4px solid var(--vert-vif)}
+.zone.ville{border-top-color:var(--ciel)}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <svg class="fond" aria-hidden="true" viewBox="0 0 760 420"><ellipse cx="380" cy="210" rx="360" ry="170" fill="none" stroke="#64D230" stroke-width="22"/><ellipse cx="380" cy="210" rx="300" ry="125" fill="none" stroke="#6CBEEA" stroke-width="12"/></svg>
+    <div class="conteneur">
+      <div class="texte">
+        <h1>L'électricité pour tous, du Lubero à Beni</h1>
+        <p>Énergie du Nord-Kivu alimente Butembo, Beni ville, le territoire de Lubero et le territoire de Beni. Gérez votre compteur, achetez du crédit et signalez une panne en ligne.</p>
+        <div class="actions">
+          <a class="btn or" href="client.html">Acheter du crédit</a>
+          <a class="btn clair" href="#pannes">Signaler une panne</a>
+        </div>
+      </div>
+      <div class="carte-logo"><img src="images/logo-enk.png" alt="Logo Énergie du Nord-Kivu"></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="conteneur">
+      <h2>Vos démarches en ligne</h2>
+      <div class="grille services">
+        <a href="client.html"><svg viewBox="0 0 24 24" fill="none" stroke="#176BA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><strong>Acheter du crédit</strong><span>Rechargez votre compteur prépayé par mobile money et recevez votre code.</span></a>
+        <a href="#pannes"><svg viewBox="0 0 24 24" fill="none" stroke="#176BA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><strong>Signaler une panne</strong><span>Sans compte : indiquez votre quartier, nous envoyons une équipe.</span></a>
+        <a href="client.html"><svg viewBox="0 0 24 24" fill="none" stroke="#176BA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-6h4v6"/></svg><strong>Demander un branchement</strong><span>Déposez votre demande et suivez-la jusqu'à la pose du compteur.</span></a>
+        <a href="candidats.html"><svg viewBox="0 0 24 24" fill="none" stroke="#176BA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><strong>Travailler chez ENK</strong><span>Consultez les offres et postulez gratuitement.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="pannes" style="background:#fff;border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)">
+    <div class="conteneur grille" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px">
+      <div>
+        <h2>Pannes et travaux en cours</h2>
+        <p class="aide">Exemples fictifs de démonstration.</p>
+        <div id="liste-pannes" class="tableau"></div>
+      </div>
+      <form id="form-panne" class="carte" novalidate>
+        <h2>Signaler une panne</h2>
+        <div class="champ"><label for="p-zone">Zone</label><select id="p-zone" required></select></div>
+        <div class="champ"><label for="p-quartier">Quartier, avenue ou repère</label><input id="p-quartier" required autocomplete="off"></div>
+        <div class="champ"><label for="p-tel">Téléphone pour vous rappeler</label>
+          <div class="prefixe"><span>+243</span><input id="p-tel" type="tel" inputmode="tel" required autocomplete="tel-national"></div></div>
+        <div class="champ"><label for="p-desc">Que se passe-t-il ? <span class="aide">(facultatif)</span></label><textarea id="p-desc"></textarea></div>
+        <p id="p-msg" role="status"></p>
+        <button class="btn plein" type="submit">Envoyer le signalement</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="zones">
+    <div class="conteneur">
+      <h2>Nos zones de service</h2>
+      <div class="grille" id="liste-zones"></div>
+    </div>
+  </section>
+
+  <section id="agences" style="padding-top:0">
+    <div class="conteneur">
+      <h2>Nos bureaux</h2>
+      <div class="grille" id="liste-bureaux"></div>
+      <p class="aide" style="margin-top:12px">Coordonnées à confirmer auprès d'ENK avant publication.</p>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { habiller, esc, $ } from './js/commun.js';
+import { ZONES, BUREAUX, zoneNom } from './js/config.js';
+habiller({ demo: true });
+
+const pannes = [
+  { zone: 'butembo', lieu: 'Commune de Kimemi', type: 'Panne', etat: 'Équipe en route' },
+  { zone: 'lubero', lieu: 'Ligne vers le centre de Lubero', type: 'Travaux programmés', etat: 'Retour prévu à 16 h' },
+  { zone: 'beni-ville', lieu: 'Commune de Mulekera', type: 'Panne', etat: 'Rétabli' },
+];
+const cls = { 'Équipe en route': 'or', 'Rétabli': 'ok', 'Retour prévu à 16 h': 'bleu' };
+$('#liste-pannes').innerHTML = `<table><thead><tr><th>Zone</th><th>Lieu</th><th>Type</th><th>État</th></tr></thead><tbody>${pannes.map((p) =>
+  `<tr><td>${esc(zoneNom(p.zone))}</td><td>${esc(p.lieu)}</td><td>${esc(p.type)}</td><td><span class="pastille ${cls[p.etat] || ''}">${esc(p.etat)}</span></td></tr>`).join('')}</tbody></table>`;
+
+$('#p-zone').innerHTML = ZONES.map((z) => `<option value="${z.id}">${esc(z.nom)}</option>`).join('');
+$('#form-panne').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const msg = $('#p-msg');
+  const tel = $('#p-tel').value.replace(/\D/g, '');
+  if (!$('#p-quartier').value.trim() || tel.length < 9) {
+    msg.className = 'erreur'; msg.textContent = 'Indiquez le quartier et un numéro de téléphone à 9 chiffres.'; return;
+  }
+  const ref = 'PAN-' + Date.now().toString().slice(-6);
+  msg.className = 'note ok';
+  msg.innerHTML = `Signalement <strong>${ref}</strong> enregistré pour ${esc(zoneNom($('#p-zone').value))}. Une équipe vous rappellera.`;
+  e.target.reset();
+});
+
+$('#liste-zones').innerHTML = ZONES.map((z) => `<div class="carte zone ${z.nature === 'Ville' ? 'ville' : ''}">
+  <h3>${esc(z.nom)}</h3><p class="aide" style="margin:0">${z.nature === 'Ville' ? 'Ville' : 'Territoire rural'}</p></div>`).join('');
+$('#liste-bureaux').innerHTML = BUREAUX.map((b) => `<div class="carte"><h3>${esc(b.nom)} — ${esc(b.ville)}</h3>
+  <p style="margin:0 0 8px">${b.telephones.map((t) => `<a href="tel:${t.replace(/\s/g, '')}">${esc(t)}</a>`).join('<br>')}</p>
+  <p class="aide" style="margin:0">${esc(b.precision)}</p></div>`).join('');
+</script>
+</body>
+</html>

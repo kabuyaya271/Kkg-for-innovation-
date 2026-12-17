@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace client — Énergie du Nord-Kivu</title>
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+</head>
+<body>
+<main>
+  <!-- Connexion -->
+  <div id="vue-connexion" class="connexion">
+    <aside class="panneau">
+      <span id="arcs"></span>
+      <div class="badge">Espace client</div>
+      <h1>Mon compteur, mes factures</h1>
+      <p>Achetez du crédit, suivez votre consommation, demandez un branchement.</p>
+      <div class="note or" style="background:transparent;color:#F6EBC2">
+        <strong style="color:#fff">Attention aux arnaques :</strong> ENK ne vous demandera jamais votre code PIN mobile money.</div>
+      <div class="pied">Sans compte : <a href="index.html#pannes" style="color:#fff">signaler une panne</a></div>
+    </aside>
+    <div class="formulaires">
+      <p style="margin:0;font-weight:600;color:var(--texte)">Connexion par téléphone, sans mot de passe</p>
+      <div class="cartes">
+        <form id="etape1" class="carte" novalidate>
+          <div class="etape"><b>1</b><h2>Vos coordonnées</h2></div>
+          <fieldset><legend class="legende">Langue</legend>
+            <div class="choix" id="langues"></div></fieldset>
+          <div class="champ"><label for="tel">Numéro de téléphone</label>
+            <div class="prefixe"><span>+243</span><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="81 234 5678"></div>
+            <span class="aide">Démonstration : n'importe quel numéro à 9 chiffres.</span></div>
+          <p id="msg1" role="status"></p>
+          <button class="btn plein" type="submit">Recevoir un code par SMS</button>
+        </form>
+        <form id="etape2" class="carte" novalidate>
+          <div class="etape"><b>2</b><h2>Code reçu par SMS</h2></div>
+          <div class="champ"><span class="legende" id="lbl-code">Code à 6 chiffres</span><div class="code" id="code" role="group" aria-labelledby="lbl-code"></div></div>
+          <p id="msg2" role="status" class="aide">Demandez d'abord un code à l'étape 1.</p>
+          <button class="btn plein" type="submit" id="btn2" disabled>Accéder à mon espace</button>
+        </form>
+      </div>
+      <div class="journal-connexion">Enregistré à chaque connexion : numéro de client, compteur choisi, date et heure, appareil, canal et langue. Conservé 12 mois. <a href="confidentialite.html#client">Politique de confidentialité</a></div>
+    </div>
+  </div>
+
+  <!-- Espace connecté -->
+  <div id="vue-espace" class="espace masque">
+    <nav class="menu" aria-label="Espace client">
+      <div class="profil"><strong id="nom-client"></strong><span id="tel-client"></span></div>
+      <button data-vue="accueil" aria-current="true">Mon compteur</button>
+      <button data-vue="credit">Acheter du crédit</button>
+      <button data-vue="panne">Signaler une panne</button>
+      <button data-vue="branchement">Demander un branchement</button>
+      <button data-vue="connexions">Mes connexions</button>
+      <button id="deconnexion">Se déconnecter</button>
+    </nav>
+    <div class="contenu">
+      <section data-section="accueil">
+        <h1>Mon compteur</h1>
+        <fieldset style="margin-top:16px"><legend class="legende">Compteur</legend><div class="choix" id="compteurs"></div></fieldset>
+        <div class="grille">
+          <div class="carte"><span class="aide">Crédit restant</span><div class="chiffre" id="solde"></div><span class="aide">Valeur de démonstration</span></div>
+          <div class="carte"><span class="aide">Dernier achat</span><div class="chiffre" id="dernier" style="font-size:22px"></div></div>
+          <div class="carte"><span class="aide">Zone</span><div class="chiffre" id="zone-compteur" style="font-size:22px"></div></div>
+        </div>
+        <div class="carte"><h2>Historique des achats</h2><div class="tableau" id="historique"></div></div>
+      </section>
+
+      <section data-section="credit" class="masque">
+        <h1>Acheter du crédit</h1>
+        <form id="form-credit" class="carte" style="max-width:560px" novalidate>
+          <div class="champ"><label for="montant">Montant (francs congolais)</label><input id="montant" type="number" inputmode="numeric" min="1000" step="500" placeholder="10000"></div>
+          <fieldset><legend class="legende">Payer avec</legend><div class="choix" id="operateurs"></div></fieldset>
+          <div class="champ"><label for="tel-paiement">Numéro mobile money</label>
+            <div class="prefixe"><span>+243</span><input id="tel-paiement" type="tel" inputmode="tel"></div>
+            <span class="aide">Vous validerez le paiement sur votre téléphone, avec votre code PIN. ENK ne le voit jamais.</span></div>
+          <p id="msg-credit" role="status"></p>
+          <button class="btn plein" type="submit">Payer et recevoir mon code</button>
+        </form>
+      </section>
+
+      <section data-section="panne" class="masque">
+        <h1>Signaler une panne</h1>
+        <form id="form-panne" class="carte" style="max-width:560px" novalidate>
+          <p class="aide" style="margin-top:0">Le signalement concerne le compteur sélectionné : <strong id="panne-compteur"></strong></p>
+          <fieldset><legend class="legende">Type de problème</legend><div class="choix">
+            <label><input type="radio" name="type" value="Coupure totale" checked>Coupure totale</label>
+            <label><input type="radio" name="type" value="Courant faible">Courant faible</label>
+            <label><input type="radio" name="type" value="Câble tombé">Câble tombé</label>
+            <label><input type="radio" name="type" value="Compteur bloqué">Compteur bloqué</label></div></fieldset>
+          <div class="champ"><label for="panne-desc">Détails <span class="aide">(facultatif)</span></label><textarea id="panne-desc"></textarea></div>
+          <label class="case"><input type="checkbox" id="panne-gps">Partager ma position pour aider l'équipe à me trouver</label>
+          <div class="note alerte" style="margin-bottom:16px">Câble tombé : ne vous approchez pas et éloignez les enfants.</div>
+          <p id="msg-panne" role="status"></p>
+          <button class="btn plein" type="submit">Envoyer</button>
+        </form>
+      </section>
+
+      <section data-section="branchement" class="masque">
+        <h1>Demander un branchement</h1>
+        <form id="form-branchement" class="carte" style="max-width:560px" novalidate>
+          <div class="champ"><label for="b-zone">Zone</label><select id="b-zone"></select></div>
+          <div class="champ"><label for="b-adresse">Adresse du lieu à raccorder</label><input id="b-adresse"></div>
+          <fieldset><legend class="legende">Type de bâtiment</legend><div class="choix">
+            <label><input type="radio" name="batiment" value="Maison" checked>Maison</label>
+            <label><input type="radio" name="batiment" value="Commerce">Commerce</label>
+            <label><input type="radio" name="batiment" value="Atelier">Atelier</label>
+            <label><input type="radio" name="batiment" value="Autre">Autre</label></div></fieldset>
+          <p id="msg-branchement" role="status"></p>
+          <button class="btn plein" type="submit">Déposer la demande</button>
+        </form>
+      </section>
+
+      <section data-section="connexions" class="masque">
+        <h1>Mes connexions</h1>
+        <p class="aide">Une connexion que vous ne reconnaissez pas ? Appelez le centre d'appels.</p>
+        <div class="carte tableau" id="mes-connexions"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module">
+import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, dernieresConnexions, masquer, ARCS } from './js/commun.js';
+import { LANGUES, OPERATEURS, ZONES, zoneNom } from './js/config.js';
+habiller();
+$('#arcs').outerHTML = ARCS;
+
+$('#langues').innerHTML = LANGUES.map((l, i) => `<label><input type="radio" name="langue" value="${l}"${i ? '' : ' checked'}>${l}</label>`).join('');
+$('#operateurs').innerHTML = OPERATEURS.map((o, i) => `<label><input type="radio" name="operateur" value="${o}"${i ? '' : ' checked'}>${o}</label>`).join('');
+$('#b-zone').innerHTML = ZONES.map((z) => `<option value="${z.id}">${esc(z.nom)}</option>`).join('');
+const lireCode = casesCode($('#code'));
+let numero = null;
+
+$('#etape1').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const n = $('#tel').value.replace(/\D/g, '');
+  if (n.length !== 9) { $('#msg1').className = 'erreur'; $('#msg1').textContent = 'Saisissez les 9 chiffres après +243.'; return; }
+  numero = '+243' + n;
+  $('#msg1').textContent = '';
+  envoyerCode(numero, $('#msg2'));
+  $('#btn2').disabled = false;
+  $('#code input').focus();
+});
+
+$('#etape2').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const err = verifierCode(numero, lireCode());
+  if (err) {
+    noter({ compte: numero, espace: 'client', resultat: 'échec', detail: err });
+    $('#msg2').className = 'erreur'; $('#msg2').textContent = err; return;
+  }
+  const langue = $('input[name=langue]:checked').value;
+  noter({ compte: numero, espace: 'client', resultat: 'réussie', detail: `code SMS · canal web · ${langue}` });
+  session.ouvrir('client', { compte: numero, langue });
+  ouvrirEspace();
+});
+
+// ---- Données de démonstration du client ----
+function donnees() {
+  const cle = 'enk-client-' + session.lire('client').compte;
+  let d = JSON.parse(localStorage.getItem(cle) || 'null');
+  if (!d) {
+    d = { compteurs: [
+      { id: '04-118-2273', nom: 'Maison', zone: 'butembo', quartier: 'Kimemi', solde: 42.5 },
+      { id: '04-118-5590', nom: 'Boutique', zone: 'butembo', quartier: 'Vulamba', solde: 8.0 } ], achats: [], actif: 0 };
+    localStorage.setItem(cle, JSON.stringify(d));
+  }
+  d.sauver = () => { const { sauver, ...x } = d; localStorage.setItem(cle, JSON.stringify(x)); };
+  return d;
+}
+
+function ouvrirEspace() {
+  const s = session.lire('client');
+  $('#vue-connexion').classList.add('masque');
+  $('#vue-espace').classList.remove('masque');
+  $('#nom-client').textContent = 'Client ENK (démo)';
+  $('#tel-client').textContent = masquer(s.compte);
+  afficher('accueil');
+}
+
+function compteurActif(d) { return d.compteurs[d.actif]; }
+
+function rendreAccueil() {
+  const d = donnees();
+  $('#compteurs').innerHTML = d.compteurs.map((c, i) =>
+    `<label><input type="radio" name="compteur" value="${i}"${i === d.actif ? ' checked' : ''}><span><strong>${esc(c.nom)}</strong> · ${esc(c.id)}<br><span class="aide">${esc(c.quartier)}, ${esc(zoneNom(c.zone))}</span></span></label>`).join('');
+  $$('input[name=compteur]').forEach((r) => r.addEventListener('change', () => { d.actif = +r.value; d.sauver(); rendreAccueil(); }));
+  const c = compteurActif(d);
+  $('#solde').textContent = `${c.solde.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh`;
+  $('#zone-compteur').textContent = zoneNom(c.zone);
+  const achats = d.achats.filter((a) => a.compteur === c.id);
+  $('#dernier').textContent = achats[0] ? `${achats[0].montant.toLocaleString('fr-FR')} FC` : 'Aucun';
+  $('#historique').innerHTML = achats.length
+    ? `<table><thead><tr><th>Date</th><th>Montant</th><th>Payé avec</th><th>Code de recharge</th></tr></thead><tbody>${achats.map((a) =>
+      `<tr><td>${dateFr(a.date)}</td><td>${a.montant.toLocaleString('fr-FR')} FC</td><td>${esc(a.operateur)}</td><td><code>${esc(a.jeton)}</code></td></tr>`).join('')}</tbody></table>`
+    : '<p class="aide" style="margin:0">Aucun achat pour ce compteur. Utilisez « Acheter du crédit ».</p>';
+}
+
+function afficher(vue) {
+  $$('[data-section]').forEach((s) => s.classList.toggle('masque', s.dataset.section !== vue));
+  $$('.menu [data-vue]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.vue === vue)));
+  if (vue === 'accueil') rendreAccueil();
+  if (vue === 'panne') { const c = compteurActif(donnees()); $('#panne-compteur').textContent = `${c.nom} · ${c.id}`; }
+  if (vue === 'connexions') {
+    const l = dernieresConnexions(session.lire('client').compte, 10);
+    $('#mes-connexions').innerHTML = `<table><thead><tr><th>Date</th><th>Appareil</th><th>Méthode</th></tr></thead><tbody>${l.map((e) =>
+      `<tr><td>${dateFr(e.date)}</td><td>${esc(e.appareil)}</td><td>${esc(e.detail)}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+$$('.menu [data-vue]').forEach((b) => b.addEventListener('click', () => afficher(b.dataset.vue)));
+$('#deconnexion').addEventListener('click', () => { session.fermer('client'); location.reload(); });
+
+$('#form-credit').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const montant = Number($('#montant').value);
+  const tel = $('#tel-paiement').value.replace(/\D/g, '');
+  const msg = $('#msg-credit');
+  if (!(montant >= 1000) || tel.length !== 9) { msg.className = 'erreur'; msg.textContent = 'Montant minimum 1 000 FC et numéro mobile money à 9 chiffres.'; return; }
+  const d = donnees(); const c = compteurActif(d);
+  const jeton = Array.from({ length: 5 }, () => String(Math.floor(1000 + Math.random() * 9000))).join(' ');
+  d.achats.unshift({ compteur: c.id, montant, operateur: $('input[name=operateur]:checked').value, jeton, date: new Date().toISOString() });
+  d.sauver();
+  msg.className = 'note ok';
+  msg.innerHTML = `Paiement accepté (démonstration). Code de recharge pour ${esc(c.nom)} : <strong style="font-size:18px">${jeton}</strong><br>Tapez-le sur votre compteur. Les kWh correspondants dépendent du tarif en vigueur : [TARIF À CONFIRMER].`;
+  e.target.reset(); $('input[name=operateur]').checked = true;
+});
+
+$('#form-panne').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const ref = 'PAN-' + Date.now().toString().slice(-6);
+  const gps = $('#panne-gps').checked ? ' Votre position a été jointe.' : '';
+  $('#msg-panne').className = 'note ok';
+  $('#msg-panne').innerHTML = `Signalement <strong>${ref}</strong> (${esc($('input[name=type]:checked').value)}) enregistré.${gps} Une équipe de ${esc(zoneNom(compteurActif(donnees()).zone))} est prévenue.`;
+});
+
+$('#form-branchement').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const msg = $('#msg-branchement');
+  if (!$('#b-adresse').value.trim()) { msg.className = 'erreur'; msg.textContent = "Indiquez l'adresse du lieu à raccorder."; return; }
+  msg.className = 'note ok';
+  msg.innerHTML = `Demande <strong>BR-${Date.now().toString().slice(-6)}</strong> déposée pour ${esc(zoneNom($('#b-zone').value))}. Un agent vous contactera pour la visite technique.`;
+  e.target.reset();
+});
+
+if (session.lire('client')) ouvrirEspace();
+</script>
+</body>
+</html>

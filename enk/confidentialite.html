@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité — Énergie du Nord-Kivu</title>
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+<style>
+.texte{max-width:780px;margin:0 auto;padding:40px 20px}
+.texte h1{font-size:34px}
+.texte h2{font-size:24px;margin-top:40px;padding-top:16px;border-top:1px solid var(--bord)}
+.texte h3{font-size:18px;margin-top:24px}
+.texte li{margin-bottom:4px}
+.sommaire{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+</style>
+</head>
+<body>
+<main class="texte">
+  <h1>Politique de confidentialité</h1>
+  <div class="note or">Projet version 1.0, à valider par un juriste avant mise en ligne (Code du numérique, ordonnance-loi n° 23/010 du 13 mars 2023). Les passages entre crochets sont à compléter.</div>
+  <nav class="sommaire" aria-label="Sommaire">
+    <a class="btn clair" href="#commun">Règles communes</a><a class="btn clair" href="#employes">Espace employés</a>
+    <a class="btn clair" href="#client">Espace client</a><a class="btn clair" href="#candidats">Espace candidats</a>
+  </nav>
+
+  <h2 id="commun">Règles communes aux trois espaces</h2>
+  <p><strong>Responsable du traitement :</strong> Énergie du Nord-Kivu (ENK), [FORME JURIDIQUE], RCCM [NUMÉRO], siège à [ADRESSE], Butembo, province du Nord-Kivu. Bureau secondaire à Beni. Activités à Butembo, Beni ville, Lubero et dans le territoire de Beni. Référent données personnelles : [E-MAIL].</p>
+  <ul>
+    <li>ENK ne recueille que les données utiles au service, à la sécurité ou à une obligation légale, et ne les vend jamais.</li>
+    <li>Chaque connexion est enregistrée (identifiant, date et heure, résultat, adresse IP, ville approximative, appareil) et conservée 12 mois. Vous voyez vos dernières connexions dans votre espace.</li>
+    <li>Connexion par code à usage unique, données chiffrées, accès des agents limités à leur poste et tracés.</li>
+    <li>Vous pouvez accéder à vos données, les rectifier, demander leur suppression ou retirer un consentement, depuis votre espace, par e-mail ou en agence.</li>
+  </ul>
+
+  <h2 id="employes">Espace employés</h2>
+  <p>Sont traités : le journal de connexion, le lieu de travail déclaré chaque jour (3 ans), les accès aux documents confidentiels (3 ans), les validations, et pour le terrain la position GPS uniquement pendant une intervention.</p>
+  <h3>ENK ne fait jamais</h3>
+  <ul><li>de capture d'écran automatique, d'enregistrement du clavier, ni d'activation cachée de la caméra ou du micro ;</li>
+    <li>de géolocalisation au domicile ou hors des heures de service ;</li>
+    <li>de mesure du temps passé devant l'écran. Le travail à distance est évalué sur les résultats.</li></ul>
+
+  <h2 id="client">Espace client</h2>
+  <p>Sont traités : téléphone, numéros de client et de compteur, achats de crédit (10 ans, obligation comptable), relevés et factures, signalements de panne (3 ans), demandes de branchement.</p>
+  <p><strong>ENK ne voit jamais votre code PIN mobile money et ne vous le demandera jamais.</strong> Tout message qui le demande est une arnaque : signalez-le au centre d'appels.</p>
+  <p>La position n'est utilisée que pour un signalement de panne, si vous l'acceptez. ENK n'accède ni aux contacts, ni aux photos, ni aux messages de votre téléphone.</p>
+
+  <h2 id="candidats">Espace candidats</h2>
+  <p>Sont traités : nom, prénom, ville, diplômes, expériences, langues, CV et lettre, conservés 2 ans après la fin du recrutement. Le CV n'est gardé pour d'autres offres qu'avec votre accord.</p>
+  <h3>ENK ne demande jamais</h3>
+  <ul><li>l'origine ethnique, la tribu ou la province d'origine ;</li><li>la religion ou les opinions politiques ;</li>
+    <li>la situation de famille ou une grossesse ;</li><li>l'état de santé ;</li><li>une photo ou la date de naissance.</li></ul>
+  <p>Postuler est gratuit. Vous pouvez supprimer votre dossier à tout moment depuis votre espace.</p>
+</main>
+<script type="module">
+import { habiller } from './js/commun.js';
+habiller({ demo: false });
+</script>
+</body>
+</html>

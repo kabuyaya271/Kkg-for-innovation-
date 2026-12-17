@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace candidats — Énergie du Nord-Kivu</title>
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+</head>
+<body>
+<main>
+  <div id="vue-connexion" class="connexion">
+    <aside class="panneau">
+      <span id="arcs"></span>
+      <div class="badge">Recrutement</div>
+      <h1>Espace candidats</h1>
+      <p>Postulez à nos offres et suivez votre candidature étape par étape.</p>
+      <div style="border:1px solid var(--vert-2);border-radius:10px;padding:14px;font-size:13px;color:#E8F3E6">
+        <strong style="color:#fff;display:block;margin-bottom:6px">Nous ne vous demanderons jamais :</strong>
+        votre origine ethnique ou votre province d'origine, votre religion, vos opinions politiques, votre situation familiale, votre état de santé, ni une photo.</div>
+      <div class="pied">Toutes les candidatures sont gratuites. ENK ne demande jamais d'argent à un candidat.</div>
+    </aside>
+    <div class="formulaires">
+      <p style="margin:0;font-weight:600;color:var(--texte)">Pas de mot de passe à retenir : un code à usage unique</p>
+      <div class="cartes">
+        <form id="etape1" class="carte" novalidate>
+          <div class="etape"><b>1</b><h2>Connexion ou inscription</h2></div>
+          <div class="champ"><label for="ident">E-mail ou numéro de téléphone</label><input id="ident" autocomplete="email"></div>
+          <p id="msg1" role="status"></p>
+          <button class="btn plein" type="submit">Recevoir un code</button>
+          <p class="aide">Le code arrive par e-mail ou par SMS, selon ce que vous avez saisi.</p>
+        </form>
+        <form id="etape2" class="carte" novalidate>
+          <div class="etape"><b>2</b><h2>Code et consentement</h2></div>
+          <div class="champ"><span class="legende" id="lbl-code">Code à 6 chiffres</span><div class="code" id="code" role="group" aria-labelledby="lbl-code"></div></div>
+          <p id="msg2" role="status" class="aide">Demandez d'abord un code à l'étape 1.</p>
+          <label class="case"><input type="checkbox" id="consent"><span>J'ai lu la <a href="confidentialite.html#candidats" target="_blank">politique de confidentialité</a> (version 1.0). <strong>Obligatoire</strong></span></label>
+          <label class="case"><input type="checkbox" id="garder"><span>Garder mon CV pendant 2 ans pour d'autres offres. <span class="aide">Facultatif</span></span></label>
+          <button class="btn plein" type="submit" id="btn2" disabled>Voir ma candidature</button>
+        </form>
+      </div>
+      <div class="journal-connexion">Enregistré à chaque connexion : numéro de candidat, date et heure, appareil, documents déposés, consentements donnés. Conservé 12 mois. <a href="confidentialite.html#candidats">Politique de confidentialité</a></div>
+    </div>
+  </div>
+
+  <div id="vue-espace" class="espace masque">
+    <nav class="menu" aria-label="Espace candidats">
+      <div class="profil"><strong>Mon dossier</strong><span id="c-ident"></span></div>
+      <button data-vue="offres" aria-current="true">Offres ouvertes</button>
+      <button data-vue="dossier">Ma candidature</button>
+      <button data-vue="donnees">Mes données</button>
+      <button id="deconnexion">Se déconnecter</button>
+    </nav>
+    <div class="contenu">
+      <section data-section="offres">
+        <h1>Offres ouvertes</h1>
+        <p class="aide">Offres fictives de démonstration.</p>
+        <div class="grille" id="liste-offres"></div>
+      </section>
+      <section data-section="postuler" class="masque">
+        <h1 id="titre-offre">Postuler</h1>
+        <form id="form-candidature" class="carte" style="max-width:640px" novalidate>
+          <p class="aide" style="margin-top:0">Seules les informations utiles au recrutement sont demandées.</p>
+          <div class="grille" style="gap:12px">
+            <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" autocomplete="family-name"></div>
+            <div class="champ"><label for="f-prenom">Prénom</label><input id="f-prenom" autocomplete="given-name"></div>
+          </div>
+          <div class="champ"><label for="f-ville">Ville de résidence</label><input id="f-ville" autocomplete="address-level2"></div>
+          <div class="champ"><label for="f-diplome">Diplôme le plus élevé</label><input id="f-diplome"></div>
+          <div class="champ"><label for="f-exp">Expériences et compétences</label><textarea id="f-exp"></textarea></div>
+          <fieldset><legend class="legende">Langues parlées</legend><div class="choix">
+            <label><input type="checkbox" value="Français">Français</label><label><input type="checkbox" value="Kiswahili">Kiswahili</label>
+            <label><input type="checkbox" value="Kinande">Kinande</label><label><input type="checkbox" value="Lingala">Lingala</label>
+            <label><input type="checkbox" value="Anglais">Anglais</label></div></fieldset>
+          <div class="champ"><label for="f-cv">CV (PDF, 5 Mo au plus)</label><input id="f-cv" type="file" accept="application/pdf"></div>
+          <label class="case"><input type="checkbox" id="f-age"><span>Je confirme avoir l'âge légal pour travailler. <strong>Obligatoire</strong></span></label>
+          <p id="msg-cand" role="status"></p>
+          <button class="btn plein" type="submit">Envoyer ma candidature</button>
+        </form>
+      </section>
+      <section data-section="dossier" class="masque">
+        <h1>Ma candidature</h1>
+        <div id="etat-dossier"></div>
+      </section>
+      <section data-section="donnees" class="masque">
+        <h1>Mes données</h1>
+        <div class="carte" style="max-width:640px">
+          <p style="margin-top:0">Votre dossier est conservé 2 ans après la fin du recrutement. Vous pouvez le supprimer à tout moment.</p>
+          <p id="etat-consent" class="aide"></p>
+          <button class="btn clair" type="button" id="supprimer">Supprimer mon dossier</button>
+          <p id="msg-suppr" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module">
+import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, masquer, ARCS } from './js/commun.js';
+import { zoneNom } from './js/config.js';
+habiller();
+$('#arcs').outerHTML = ARCS;
+const lireCode = casesCode($('#code'));
+let ident = null;
+
+const OFFRES = [
+  { id: 'OF-01', titre: 'Technicien réseau basse tension', zone: 'lubero', contrat: 'CDI' },
+  { id: 'OF-02', titre: 'Agent clientèle', zone: 'beni-ville', contrat: 'CDD 12 mois' },
+  { id: 'OF-03', titre: 'Comptable', zone: 'butembo', contrat: 'CDI' },
+];
+const ETAPES = ['Reçue', 'Présélection', 'Entretien', 'Décision'];
+
+$('#etape1').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('#ident').value.trim();
+  const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || v.replace(/\D/g, '').length >= 9;
+  if (!ok) { $('#msg1').className = 'erreur'; $('#msg1').textContent = 'Saisissez un e-mail valide ou un numéro de téléphone.'; return; }
+  ident = v.toLowerCase(); $('#msg1').textContent = '';
+  envoyerCode(ident, $('#msg2')); $('#btn2').disabled = false; $('#code input').focus();
+});
+
+$('#etape2').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!$('#consent').checked) { $('#msg2').className = 'erreur'; $('#msg2').textContent = 'Vous devez accepter la politique de confidentialité pour continuer.'; return; }
+  const err = verifierCode(ident, lireCode());
+  if (err) { noter({ compte: ident, espace: 'candidats', resultat: 'échec', detail: err }); $('#msg2').className = 'erreur'; $('#msg2').textContent = err; return; }
+  const d = dossier(ident);
+  d.consent = { version: '1.0', date: new Date().toISOString() }; d.garderCv = $('#garder').checked; sauver(ident, d);
+  noter({ compte: ident, espace: 'candidats', resultat: 'réussie', detail: `code · politique v1.0 · garder CV : ${d.garderCv ? 'oui' : 'non'}` });
+  session.ouvrir('candidats', { compte: ident });
+  ouvrir();
+});
+
+const cle = (id) => 'enk-candidat-' + id;
+const dossier = (id) => JSON.parse(localStorage.getItem(cle(id)) || '{"candidatures":[]}');
+const sauver = (id, d) => localStorage.setItem(cle(id), JSON.stringify(d));
+
+function ouvrir() {
+  $('#vue-connexion').classList.add('masque'); $('#vue-espace').classList.remove('masque');
+  $('#c-ident').textContent = masquer(session.lire('candidats').compte);
+  afficher('offres');
+}
+let offreChoisie = null;
+function afficher(vue) {
+  const id = session.lire('candidats').compte; const d = dossier(id);
+  $$('[data-section]').forEach((s) => s.classList.toggle('masque', s.dataset.section !== vue));
+  $$('.menu [data-vue]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.vue === vue)));
+  if (vue === 'offres') {
+    $('#liste-offres').innerHTML = OFFRES.map((o) => {
+      const deja = d.candidatures.some((c) => c.offre === o.id);
+      return `<div class="carte"><h2>${esc(o.titre)}</h2><p class="aide">${esc(zoneNom(o.zone))} · ${esc(o.contrat)}</p>
+        ${deja ? '<span class="pastille ok">Candidature envoyée</span>' : `<button class="btn" data-postuler="${o.id}">Postuler</button>`}</div>`;
+    }).join('');
+    $$('[data-postuler]').forEach((b) => b.addEventListener('click', () => { offreChoisie = OFFRES.find((o) => o.id === b.dataset.postuler); $('#titre-offre').textContent = 'Postuler : ' + offreChoisie.titre; afficher('postuler'); }));
+  }
+  if (vue === 'dossier') {
+    $('#etat-dossier').innerHTML = d.candidatures.length ? d.candidatures.map((c) => {
+      const o = OFFRES.find((x) => x.id === c.offre);
+      return `<div class="carte"><h2>${esc(o.titre)}</h2><p class="aide">Envoyée le ${dateFr(c.date)} · ${esc(zoneNom(o.zone))}</p>
+        <ol style="display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:0">${ETAPES.map((e, i) =>
+          `<li class="pastille ${i <= c.etape ? 'ok' : ''}">${i + 1}. ${e}</li>`).join('')}</ol></div>`;
+    }).join('') : '<div class="carte"><p style="margin:0">Aucune candidature pour le moment. Consultez les offres ouvertes.</p></div>';
+  }
+  if (vue === 'donnees') {
+    $('#etat-consent').textContent = d.consent ? `Politique acceptée : version ${d.consent.version}, le ${dateFr(d.consent.date)}. CV gardé pour d'autres offres : ${d.garderCv ? 'oui' : 'non'}.` : '';
+  }
+}
+$$('.menu [data-vue]').forEach((b) => b.addEventListener('click', () => afficher(b.dataset.vue)));
+$('#deconnexion').addEventListener('click', () => { session.fermer('candidats'); location.reload(); });
+
+$('#form-candidature').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const msg = $('#msg-cand');
+  const manque = ['#f-nom', '#f-prenom', '#f-ville', '#f-diplome'].filter((s) => !$(s).value.trim());
+  if (manque.length || !$('#f-age').checked) { msg.className = 'erreur'; msg.textContent = 'Complétez nom, prénom, ville, diplôme, et confirmez l’âge légal.'; return; }
+  const f = $('#f-cv').files[0];
+  if (f && f.size > 5 * 1024 * 1024) { msg.className = 'erreur'; msg.textContent = 'Le CV dépasse 5 Mo.'; return; }
+  const id = session.lire('candidats').compte; const d = dossier(id);
+  d.candidatures.push({ offre: offreChoisie.id, date: new Date().toISOString(), etape: 0 });
+  sauver(id, d);
+  noter({ compte: id, espace: 'candidats', resultat: 'document déposé', detail: `${offreChoisie.id}${f ? ' · CV' : ''}` });
+  e.target.reset(); msg.textContent = '';
+  afficher('dossier');
+});
+
+$('#supprimer').addEventListener('click', () => {
+  if (!confirm('Supprimer définitivement votre dossier et vos candidatures ?')) return;
+  const id = session.lire('candidats').compte;
+  localStorage.removeItem(cle(id));
+  noter({ compte: id, espace: 'candidats', resultat: 'suppression du dossier', detail: 'à la demande du candidat' });
+  session.fermer('candidats');
+  $('#msg-suppr').className = 'note ok'; $('#msg-suppr').textContent = 'Votre dossier a été supprimé.';
+  setTimeout(() => location.reload(), 1500);
+});
+
+if (session.lire('candidats')) ouvrir();
+</script>
+</body>
+</html>

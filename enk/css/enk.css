@@ -1,0 +1,129 @@
+/* Énergie du Nord-Kivu — styles communs du prototype */
+:root{
+  --vert:#1E5A23; --vert-2:#3F7A44; --vert-vif:#64D230; --vert-clair:#A8E07F;
+  --bleu:#176BA3; --bleu-fonce:#11557F; --bleu-pale:#E8F4FB; --ciel:#6CBEEA;
+  --or:#E3C146; --encre:#0F1B2D; --texte:#3E4C5E; --gris:#56657A;
+  --bord:#DCE2EA; --bord-champ:#B8C3D1; --fond:#F4F6F9; --blanc:#FFFFFF;
+  --ok:#1D7A4C; --ok-pale:#EEF6F1; --alerte:#B3261E; --alerte-pale:#FCEDEC;
+  --rayon:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--encre);background:var(--fond);line-height:1.5}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.15;margin:0 0 .5em}
+a{color:var(--bleu)} a:hover{color:var(--bleu-fonce)}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+img{max-width:100%}
+.conteneur{max-width:1160px;margin:0 auto;padding:0 20px}
+.masque{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Bandeau de démonstration */
+.demo{background:#FFF6D6;color:#5A4500;font-size:13px;text-align:center;padding:8px 16px;border-bottom:1px solid #EAD58A}
+
+/* En-tête */
+.entete{background:var(--blanc);border-bottom:1px solid var(--bord);position:sticky;top:0;z-index:20}
+.entete .conteneur{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--encre);font-weight:700}
+.logo img{height:44px;width:auto}
+.logo span{font-family:'Space Grotesk',sans-serif;font-size:15px;line-height:1.15}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--texte);font-size:14px;font-weight:600;padding:10px 12px;border-radius:8px}
+.nav a:hover,.nav a[aria-current="page"]{background:var(--fond);color:var(--encre)}
+.nav a.btn-nav{background:var(--bleu);color:#fff}
+.nav a.btn-nav:hover{background:var(--bleu-fonce);color:#fff}
+
+/* Boutons et champs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--bleu);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--bleu-fonce);color:#fff}
+.btn:disabled{background:#9AA8B8;cursor:not-allowed}
+.btn.or{background:var(--or);color:#173F1A}.btn.or:hover{background:#D4B23A;color:#173F1A}
+.btn.clair{background:var(--blanc);color:var(--encre);border:1px solid var(--bord-champ)}.btn.clair:hover{background:var(--fond);color:var(--encre)}
+.btn.lien{background:none;color:var(--bleu);padding:0;min-height:auto;text-decoration:underline;font-weight:500}
+.btn.plein{width:100%}
+.champ{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.champ label,.legende{font-size:14px;font-weight:600;color:var(--encre)}
+.champ input,.champ select,.champ textarea{min-height:48px;border:1px solid var(--bord-champ);border-radius:10px;padding:10px 14px;font:inherit;font-size:15px;color:var(--encre);background:#fff;width:100%}
+.champ textarea{min-height:96px;resize:vertical}
+.aide{font-size:13px;color:var(--gris)}
+.erreur{font-size:13px;color:var(--alerte);font-weight:600}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{padding:0;margin-bottom:8px}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.choix label{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--bord-champ);border-radius:10px;font-size:14px;cursor:pointer;background:#fff}
+.choix label:has(input:checked){border:2px solid var(--bleu);background:var(--bleu-pale);font-weight:600}
+.choix input,.case input{accent-color:var(--bleu);margin:0}
+.case{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:12px}
+.case input{width:18px;height:18px;flex-shrink:0;margin-top:2px}
+.code{display:flex;gap:8px}
+.code input{width:48px;height:52px;text-align:center;font-size:22px;font-weight:600;border:1px solid var(--bord-champ);border-radius:10px;font-family:inherit}
+.prefixe{display:flex;gap:8px}
+.prefixe span{display:flex;align-items:center;justify-content:center;width:76px;min-height:48px;border:1px solid var(--bord-champ);border-radius:10px;background:var(--fond);font-weight:600;flex-shrink:0}
+
+/* Cartes et blocs */
+.carte{background:var(--blanc);border:1px solid var(--bord);border-radius:16px;padding:24px}
+.carte h2{font-size:20px}
+.grille{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.etape{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.etape b{width:28px;height:28px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.etape h2{margin:0;font-size:18px}
+.note{border-radius:10px;padding:12px 14px;font-size:14px}
+.note.ok{background:var(--ok-pale);color:#1D5B3A}
+.note.info{background:var(--bleu-pale);color:#123E5E}
+.note.alerte{background:var(--alerte-pale);color:#7A1A14}
+.note.or{border:1px solid var(--or);background:#FFFBEA;color:#5A4500}
+.pastille{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--fond);color:var(--texte)}
+.pastille.ok{background:var(--ok-pale);color:var(--ok)}
+.pastille.bleu{background:var(--bleu-pale);color:var(--bleu-fonce)}
+.pastille.or{background:#FFF3C4;color:#6B5200}
+.pastille.alerte{background:var(--alerte-pale);color:var(--alerte)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bord);vertical-align:top}
+th{font-size:13px;color:var(--gris);font-weight:600}
+.tableau{overflow-x:auto}
+
+/* Page de connexion en deux colonnes */
+.connexion{display:flex;flex-wrap:wrap;min-height:calc(100vh - 110px)}
+.panneau{flex:1 1 320px;max-width:420px;background:var(--vert);color:#fff;padding:40px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:20px}
+.panneau .badge{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--vert-clair)}
+.panneau h1{font-size:36px;color:#fff}
+.panneau p{color:#D4E8D2;margin:0}
+.panneau .pied{margin-top:auto;font-size:13px;color:#B5D3B3}
+.panneau ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;font-size:14px;color:#E8F3E6}
+.panneau li{display:flex;gap:10px}
+.panneau li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--vert-clair);margin-top:7px;flex-shrink:0}
+.panneau .arcs{position:absolute;right:-190px;top:-110px;width:420px;height:220px;opacity:.22;pointer-events:none}
+.formulaires{flex:999 1 560px;padding:40px clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:24px;min-width:0}
+.formulaires .cartes{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.journal-connexion{border-top:1px solid var(--bord);padding-top:16px;font-size:13px;color:var(--texte)}
+
+/* Espaces connectés */
+.espace{display:flex;flex-wrap:wrap;min-height:calc(100vh - 110px)}
+.menu{flex:1 1 240px;max-width:280px;background:var(--blanc);border-right:1px solid var(--bord);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.menu button{display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--texte);cursor:pointer}
+.menu button:hover{background:var(--fond)}
+.menu button[aria-current="true"]{background:var(--bleu-pale);color:var(--bleu-fonce)}
+.menu .profil{padding:0 12px 16px;margin-bottom:8px;border-bottom:1px solid var(--bord)}
+.menu .profil strong{display:block}
+.menu .profil span{font-size:13px;color:var(--gris)}
+.contenu{flex:999 1 560px;padding:32px clamp(20px,4vw,40px);min-width:0;display:flex;flex-direction:column;gap:24px}
+.contenu h1{font-size:28px;margin:0}
+.chiffre{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--encre)}
+
+/* Pied de page */
+.pied-site{background:var(--vert);color:#D4E8D2;margin-top:48px;padding:40px 0 24px;font-size:14px}
+.pied-site a{color:#fff}
+.pied-site .grille{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.pied-site h3{color:#fff;font-size:16px}
+.pied-site ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.pied-site .bas{border-top:1px solid var(--vert-2);margin-top:24px;padding-top:16px;font-size:13px;color:#B5D3B3}
+
+@media (max-width:720px){
+  .panneau{max-width:none;padding:28px 20px}
+  .panneau h1{font-size:28px}
+  .nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-left:0;padding-bottom:8px}
+  .nav a{white-space:nowrap}
+  .menu{max-width:none;border-right:0;border-bottom:1px solid var(--bord);flex-direction:row;flex-wrap:wrap}
+  .menu .profil{width:100%}
+  .code input{width:42px}
+}

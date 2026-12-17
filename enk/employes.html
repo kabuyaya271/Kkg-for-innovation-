@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace employés — Énergie du Nord-Kivu</title>
+<link rel="icon" href="images/logo-enk.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/enk.css">
+</head>
+<body>
+<main>
+  <div id="vue-connexion" class="connexion">
+    <aside class="panneau">
+      <span id="arcs"></span>
+      <div class="badge">Intranet · Bureau virtuel</div>
+      <h1>Espace employés</h1>
+      <p>Vos outils de travail, au bureau, à la maison ou en mission.</p>
+      <ul>
+        <li>Double authentification obligatoire</li>
+        <li>Dossiers sensibles accessibles uniquement par VPN</li>
+        <li>Aucun suivi de votre écran, de votre clavier ni de votre webcam</li>
+      </ul>
+      <div class="pied">Comptes de démonstration : EMP-0101 (direction), EMP-0412 (clientèle), EMP-0520 (technicien), EMP-0633 (RH), EMP-0007 (sécurité). Mot de passe : demo</div>
+    </aside>
+    <div class="formulaires">
+      <p style="margin:0;font-weight:600;color:var(--texte)">Connexion en deux étapes</p>
+      <div class="cartes">
+        <form id="etape1" class="carte" novalidate>
+          <div class="etape"><b>1</b><h2>Identification</h2></div>
+          <div class="champ"><label for="ident">Identifiant employé</label><input id="ident" autocomplete="username" placeholder="EMP-0412"></div>
+          <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password"></div>
+          <fieldset><legend class="legende">Appareil utilisé</legend><div class="choix">
+            <label><input type="radio" name="appareil" value="societe" checked>Ordinateur ou téléphone ENK</label>
+            <label><input type="radio" name="appareil" value="perso">Appareil personnel</label></div>
+            <p class="aide">Avec un appareil personnel, les dossiers sensibles restent fermés.</p></fieldset>
+          <p id="msg1" role="status"></p>
+          <button class="btn plein" type="submit">Continuer</button>
+        </form>
+        <form id="etape2" class="carte" novalidate>
+          <div class="etape"><b>2</b><h2>Vérification et lieu de travail</h2></div>
+          <div class="champ"><span class="legende" id="lbl-code">Code de vérification</span><div class="code" id="code" role="group" aria-labelledby="lbl-code"></div></div>
+          <p id="msg2" role="status" class="aide">Identifiez-vous d'abord à l'étape 1.</p>
+          <fieldset><legend class="legende">Où travaillez-vous aujourd'hui ?</legend><div class="choix">
+            <label><input type="radio" name="lieu" value="Bureau" checked>Bureau</label>
+            <label><input type="radio" name="lieu" value="Domicile">Domicile</label>
+            <label><input type="radio" name="lieu" value="Mission terrain">Mission terrain</label>
+            <label><input type="radio" name="lieu" value="Autre site">Autre site</label></div></fieldset>
+          <label class="case"><input type="checkbox" id="vpn" checked>Connexion VPN active (simulée)</label>
+          <button class="btn plein" type="submit" id="btn2" disabled>Se connecter</button>
+        </form>
+      </div>
+      <div class="journal-connexion">Enregistré à chaque connexion : identifiant, date et heure, appareil, lieu de travail déclaré. Conservé 12 mois. <a href="confidentialite.html#employes">Politique de confidentialité</a></div>
+    </div>
+  </div>
+
+  <div id="vue-espace" class="espace masque">
+    <nav class="menu" aria-label="Modules">
+      <div class="profil"><strong id="p-nom"></strong><span id="p-poste"></span><br><span id="p-lieu"></span></div>
+      <div id="menu-modules" style="display:contents"></div>
+      <button id="deconnexion">Se déconnecter</button>
+    </nav>
+    <div class="contenu" id="contenu"></div>
+  </div>
+</main>
+<script type="module">
+import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, journal, dernieresConnexions, ARCS } from './js/commun.js';
+import { EMPLOYES_DEMO, POSTES, MODULES, NIVEAUX, zoneNom } from './js/config.js';
+habiller();
+$('#arcs').outerHTML = ARCS;
+const lireCode = casesCode($('#code'));
+let candidat = null;
+
+$('#etape1').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = $('#ident').value.trim().toUpperCase();
+  const emp = EMPLOYES_DEMO.find((x) => x.id === id);
+  const msg = $('#msg1');
+  if (!emp || $('#mdp').value !== 'demo') {
+    noter({ compte: id || '(vide)', espace: 'employes', resultat: 'échec', detail: 'identifiant ou mot de passe erroné' });
+    msg.className = 'erreur'; msg.textContent = 'Identifiant ou mot de passe incorrect.'; return;
+  }
+  msg.textContent = '';
+  candidat = { ...emp, appareil: $('input[name=appareil]:checked').value };
+  envoyerCode(emp.id, $('#msg2'));
+  $('#btn2').disabled = false;
+  $('#code input').focus();
+});
+
+$('#etape2').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const err = verifierCode(candidat.id, lireCode());
+  if (err) { noter({ compte: candidat.id, espace: 'employes', resultat: 'échec', detail: err }); $('#msg2').className = 'erreur'; $('#msg2').textContent = err; return; }
+  const lieu = $('input[name=lieu]:checked').value;
+  const vpn = $('#vpn').checked;
+  noter({ compte: candidat.id, espace: 'employes', resultat: 'réussie', detail: `${lieu} · ${candidat.appareil === 'perso' ? 'appareil personnel' : 'appareil ENK'} · VPN ${vpn ? 'oui' : 'non'}` });
+  session.ouvrir('employes', { compte: candidat.id, lieu, vpn, appareil: candidat.appareil });
+  ouvrir();
+});
+
+// Accès restreint : appareil personnel, ou hors du bureau sans VPN (document « Habilitations »).
+const SENSIBLES = ['rh', 'finances', 'clients', 'plans', 'journaux'];
+function contexte() {
+  const s = session.lire('employes');
+  const emp = EMPLOYES_DEMO.find((x) => x.id === s.compte);
+  const poste = POSTES[emp.poste];
+  const restreint = s.appareil === 'perso' || (s.lieu !== 'Bureau' && !s.vpn);
+  const niveau = (m) => (restreint && SENSIBLES.includes(m) ? 0 : poste.niveaux[m]);
+  return { s, emp, poste, restreint, niveau };
+}
+
+function ouvrir() {
+  const { s, emp, poste } = contexte();
+  $('#vue-connexion').classList.add('masque');
+  $('#vue-espace').classList.remove('masque');
+  $('#p-nom').textContent = emp.nom;
+  $('#p-poste').textContent = `${poste.nom} · ${zoneNom(emp.zone)}`;
+  $('#p-lieu').textContent = `Aujourd'hui : ${s.lieu}`;
+  const { niveau } = contexte();
+  const vues = [['accueil', 'Accueil'], ['annuaire', 'Annuaire'], ['moi', 'Mes congés et paie'],
+    ...MODULES.filter((m) => niveau(m.id) > 0).map((m) => [m.id, m.nom])];
+  $('#menu-modules').innerHTML = vues.map(([id, nom]) => `<button data-vue="${id}">${esc(nom)}</button>`).join('');
+  $$('#menu-modules button').forEach((b) => b.addEventListener('click', () => afficher(b.dataset.vue)));
+  afficher('accueil');
+}
+$('#deconnexion').addEventListener('click', () => { session.fermer('employes'); location.reload(); });
+
+const pastilleNiveau = (n) => `<span class="pastille ${['', 'bleu', 'or', 'ok', 'alerte'][n]}">${NIVEAUX[n]}</span>`;
+
+const VUES = {
+  accueil({ s, emp, poste, restreint, niveau }) {
+    const dern = dernieresConnexions(emp.id, 2)[1];
+    return `<h1>Bonjour</h1>
+    ${restreint ? `<div class="note alerte">Accès restreint : ${s.appareil === 'perso' ? 'appareil personnel' : 'connexion hors du bureau sans VPN'}. Les modules sensibles (RH et paie, finances, dossiers clients, plans du réseau, journaux) sont fermés pour cette session.</div>` : ''}
+    <div class="grille">
+      <div class="carte"><span class="aide">Poste</span><div style="font-weight:700">${esc(poste.nom)}</div></div>
+      <div class="carte"><span class="aide">Périmètre</span><div style="font-weight:700">${esc(poste.perimetre)} · ${esc(zoneNom(emp.zone))}</div></div>
+      <div class="carte"><span class="aide">Lieu déclaré aujourd'hui</span><div style="font-weight:700">${esc(s.lieu)}</div></div>
+    </div>
+    <div class="carte"><h2>Mes droits d'accès</h2><div class="tableau"><table><thead><tr><th>Module</th><th>Niveau du poste</th><th>Cette session</th></tr></thead><tbody>
+      ${MODULES.map((m) => `<tr><td>${esc(m.nom)}</td><td>${pastilleNiveau(poste.niveaux[m.id])}</td><td>${pastilleNiveau(niveau(m.id))}</td></tr>`).join('')}
+    </tbody></table></div></div>
+    <p class="aide">${dern ? `Connexion précédente : ${dateFr(dern.date)} · ${esc(dern.appareil)}. ` : ''}Ce n'était pas vous ? Prévenez l'équipe sécurité informatique.</p>`;
+  },
+  annuaire() {
+    const lieux = ['Bureau', 'Domicile', 'Mission terrain', 'Bureau', 'Absent'];
+    return `<h1>Annuaire</h1><div class="carte tableau"><table><thead><tr><th>Nom</th><th>Poste</th><th>Zone</th><th>Aujourd'hui</th></tr></thead><tbody>
+      ${EMPLOYES_DEMO.map((e, i) => `<tr><td>${esc(e.nom)}</td><td>${esc(POSTES[e.poste].nom)}</td><td>${esc(zoneNom(e.zone))}</td><td><span class="pastille">${lieux[i % lieux.length]}</span></td></tr>`).join('')}
+    </tbody></table></div><p class="aide">Personnes et statuts fictifs.</p>`;
+  },
+  moi() {
+    return `<h1>Mes congés et paie</h1><div class="grille">
+      <div class="carte"><span class="aide">Jours de congé restants</span><div class="chiffre">[N]</div></div>
+      <div class="carte"><span class="aide">Jours de télétravail ce mois</span><div class="chiffre">[N]</div></div></div>
+      <div class="carte"><h2>Demander un congé</h2><form id="form-conge" novalidate>
+        <div class="grille" style="gap:12px"><div class="champ"><label for="du">Du</label><input id="du" type="date"></div><div class="champ"><label for="au">Au</label><input id="au" type="date"></div></div>
+        <p id="msg-conge" role="status"></p><button class="btn" type="submit">Envoyer à mon responsable</button></form></div>
+      <div class="carte"><h2>Bulletins de paie</h2><p class="aide" style="margin:0">Les bulletins apparaîtront ici une fois le module de paie raccordé.</p></div>`;
+  },
+  documents({ niveau }) {
+    const docs = [['Note de service : horaires de fin d\'année', 'Tous'], ['Procédure de sécurité sur les lignes', 'Technique'], ['Charte de télétravail', 'Tous'], ['Modèle de rapport d\'intervention', 'Technique']];
+    return `<h1>Documents de service</h1><p>Votre niveau : ${pastilleNiveau(niveau('documents'))}</p>
+      <div class="carte tableau"><table><thead><tr><th>Document</th><th>Diffusion</th><th></th></tr></thead><tbody>
+      ${docs.map(([t, d]) => `<tr><td>${esc(t)}</td><td>${d}</td><td>${niveau('documents') >= 2 ? '<button class="btn lien" type="button">Modifier</button>' : 'Lecture seule'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  },
+  interventions({ emp, niveau }) {
+    const ordres = [['OT-2207', 'Coupure totale', 'Kimemi, Butembo', 'butembo'], ['OT-2211', 'Câble tombé', 'Centre de Lubero', 'lubero'], ['OT-2214', 'Compteur bloqué', 'Mulekera, Beni', 'beni-ville']];
+    const visibles = POSTES[emp.poste].perimetre === 'Tous les sites' ? ordres : ordres.filter((o) => o[3] === emp.zone);
+    return `<h1>Interventions terrain</h1><p>Votre niveau : ${pastilleNiveau(niveau('interventions'))} · ordres de travail de ${POSTES[emp.poste].perimetre === 'Tous les sites' ? 'toutes les zones' : esc(zoneNom(emp.zone))}</p>
+      <div class="carte tableau"><table><thead><tr><th>Ordre</th><th>Problème</th><th>Lieu</th><th></th></tr></thead><tbody>
+      ${visibles.map((o) => `<tr><td>${o[0]}</td><td>${o[1]}</td><td>${o[2]}</td><td>${niveau('interventions') >= 2 ? `<button class="btn lien" type="button" data-cloture="${o[0]}">Clôturer</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4">Aucun ordre de travail dans votre zone.</td></tr>'}
+      </tbody></table></div><p class="aide">Ordres fictifs. Sur le téléphone de terrain, seuls les ordres du jour sont gardés, et ils s'effacent à la clôture.</p>`;
+  },
+  tableaux() {
+    return `<h1>Tableaux de bord</h1><div class="note info">Lecture seule. Les chiffres viendront des systèmes d'exploitation ; aucune commande ne repart vers les centrales ou le réseau.</div>
+      <div class="grille">${['Production du jour', 'Pannes ouvertes', 'Taux de recouvrement', 'Clients raccordés'].map((t) => `<div class="carte"><span class="aide">${t}</span><div class="chiffre">[—]</div></div>`).join('')}</div>`;
+  },
+  journaux() {
+    const j = journal().slice(0, 50);
+    return `<h1>Journaux de connexion</h1><div class="note or">Consultation réservée aux enquêtes de sécurité, avec accord écrit. Cette consultation est elle-même enregistrée.</div>
+      <div class="carte tableau"><table><thead><tr><th>Date</th><th>Compte</th><th>Espace</th><th>Résultat</th><th>Détail</th><th>Appareil</th></tr></thead><tbody>
+      ${j.map((e) => `<tr><td>${dateFr(e.date)}</td><td>${esc(e.compte)}</td><td>${esc(e.espace)}</td><td><span class="pastille ${e.resultat === 'réussie' ? 'ok' : e.resultat === 'échec' ? 'alerte' : ''}">${esc(e.resultat)}</span></td><td>${esc(e.detail)}</td><td>${esc(e.appareil)}</td></tr>`).join('')}
+      </tbody></table></div><p class="aide">Journal de ce navigateur uniquement (prototype).</p>`;
+  },
+};
+const generique = (m) => ({ niveau, poste }) => `<h1>${esc(m.nom)}</h1><p>Votre niveau : ${pastilleNiveau(niveau(m.id))} · périmètre : ${esc(poste.perimetre)}</p>
+  <div class="carte"><p style="margin:0">Ce module sera raccordé aux logiciels d'ENK. Le niveau « ${NIVEAUX[niveau(m.id)]} » ${['', 'permet de lire et rechercher', 'permet de créer et modifier sans valider', 'permet d\'approuver ce que d\'autres ont saisi', 'permet de paramétrer le module'][niveau(m.id)]}.</p></div>`;
+
+function afficher(vue) {
+  const ctx = contexte();
+  if (MODULES.some((m) => m.id === vue) && ctx.niveau(vue) === 0) vue = 'accueil';
+  const rendu = VUES[vue] || generique(MODULES.find((m) => m.id === vue));
+  $('#contenu').innerHTML = rendu(ctx);
+  $$('#menu-modules button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.vue === vue)));
+  if (vue === 'journaux') noter({ compte: ctx.emp.id, espace: 'employes', resultat: 'consultation journaux', detail: 'module sécurité' });
+  const fc = $('#form-conge');
+  if (fc) fc.addEventListener('submit', (e) => { e.preventDefault(); const m = $('#msg-conge');
+    if (!$('#du').value || !$('#au').value || $('#au').value < $('#du').value) { m.className = 'erreur'; m.textContent = 'Choisissez une date de début et une date de fin valides.'; return; }
+    m.className = 'note ok'; m.textContent = 'Demande envoyée à votre responsable.'; });
+  $$('[data-cloture]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelector('td:last-child').innerHTML = '<span class="pastille ok">Clôturé</span>'; }));
+}
+
+if (session.lire('employes')) ouvrir();
+</script>
+</body>
+</html>
