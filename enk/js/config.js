@@ -61,7 +61,48 @@ export const EMPLOYES_DEMO = [
   { id: 'EMP-0520', nom: 'Technicien réseau (démo)', poste: 'technicien', zone: 'lubero' },
   { id: 'EMP-0633', nom: 'Agent RH (démo)', poste: 'rh', zone: 'butembo' },
   { id: 'EMP-0007', nom: 'Sécurité informatique (démo)', poste: 'securite', zone: 'beni-ville' },
+  { id: 'EMP-0215', nom: 'Responsable exploitation (démo)', poste: 'responsable', zone: 'beni-ville' },
+  { id: 'EMP-0330', nom: 'Opérateur centre de conduite (démo)', poste: 'operateur', zone: 'butembo' },
+  { id: 'EMP-0748', nom: 'Ingénieur réseau (démo)', poste: 'ingenieur', zone: 'butembo' },
+  { id: 'EMP-0561', nom: 'Technicien réseau Beni (démo)', poste: 'technicien', zone: 'beni-ville' },
 ];
+
+// ---- Coordination entre postes : dialogue, demandes d'aide, supervision, cellule de crise ----
+
+// Qui supervise qui. Le superviseur voit la présence et les demandes de son équipe,
+// jamais le contenu des conversations privées. « zone » : limité à sa zone et à sa zone de secours.
+export const SUPERVISION = {
+  direction:   { postes: '*', zone: false },
+  responsable: { postes: ['clientele', 'releveur', 'technicien', 'operateur', 'ingenieur', 'stagiaire'], zone: false },
+  operateur:   { postes: ['technicien'], zone: true },
+  ingenieur:   { postes: ['stagiaire'], zone: false },
+};
+
+// Postes autorisés à convoquer une cellule de crise. Les autres peuvent demander qu'elle soit convoquée.
+export const CONVOQUE_CRISE = ['direction', 'responsable', 'operateur', 'securite'];
+
+// Natures de demande et postes qui les reçoivent. portee : 'zone' (sa zone + zone de secours) ou 'toutes'.
+// mode : 'prise' (le premier qui accepte s'en charge) ou 'decision' (accord ou refus motivé).
+export const TYPES_DEMANDE = [
+  { id: 'renfort', nom: 'Renfort sur le terrain', postes: ['technicien', 'operateur'], portee: 'zone', mode: 'prise' },
+  { id: 'avis', nom: 'Avis technique', postes: ['ingenieur', 'operateur'], portee: 'toutes', mode: 'prise' },
+  { id: 'informatique', nom: 'Assistance informatique', postes: ['securite'], portee: 'toutes', mode: 'prise' },
+  { id: 'client', nom: 'Aide sur un dossier client', postes: ['clientele', 'responsable'], portee: 'zone', mode: 'prise' },
+  { id: 'accord', nom: "Demande d'accord (coupure programmée, dépense urgente, dérogation)", postes: ['responsable', 'direction'], portee: 'toutes', mode: 'decision' },
+  { id: 'supervision', nom: 'Demande de supervision (faire vérifier ou accompagner mon travail)', postes: ['responsable', 'operateur', 'ingenieur'], portee: 'zone', mode: 'prise' },
+  { id: 'crise', nom: "Demande de convocation d'une cellule de crise", postes: CONVOQUE_CRISE, portee: 'toutes', mode: 'decision' },
+];
+
+// Natures de crise et postes convoqués d'office. Les postes « de zone » ne sont convoqués
+// que si leur zone (ou leur zone de secours) est touchée.
+export const NATURES_CRISE = [
+  { id: 'reseau', nom: 'Panne majeure du réseau', postes: ['direction', 'responsable', 'operateur', 'ingenieur', 'technicien', 'clientele'] },
+  { id: 'cyber', nom: 'Incident de sécurité informatique', postes: ['direction', 'securite', 'responsable'] },
+  { id: 'personnes', nom: 'Sécurité des personnes et des installations', postes: ['direction', 'responsable', 'operateur', 'rh', 'technicien'] },
+  { id: 'communication', nom: 'Communication de crise (clients, autorités, presse)', postes: ['direction', 'responsable', 'clientele'] },
+];
+export const POSTES_DE_ZONE = ['clientele', 'releveur', 'technicien', 'operateur', 'stagiaire'];
+export const PONT_TELEPHONIQUE = '[NUMÉRO DU PONT TÉLÉPHONIQUE]';
 
 export const LANGUES = ['Français', 'Kiswahili', 'Kinande', 'Lingala'];
 export const OPERATEURS = ['M-Pesa', 'Orange Money', 'Airtel Money'];

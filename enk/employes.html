@@ -23,7 +23,7 @@
         <li>Dossiers sensibles accessibles uniquement par VPN</li>
         <li>Aucun suivi de votre écran, de votre clavier ni de votre webcam</li>
       </ul>
-      <div class="pied">Comptes de démonstration : EMP-0101 (direction), EMP-0412 (clientèle), EMP-0520 (technicien), EMP-0633 (RH), EMP-0007 (sécurité). Mot de passe : demo</div>
+      <div class="pied">Comptes de démonstration : EMP-0101 (direction), EMP-0412 (clientèle), EMP-0520 (technicien), EMP-0633 (RH), EMP-0007 (sécurité), EMP-0215 (responsable), EMP-0330 (centre de conduite), EMP-0748 (ingénieur), EMP-0561 (technicien Beni). Mot de passe : demo. Ouvrez deux onglets avec deux comptes pour dialoguer.</div>
     </aside>
     <div class="formulaires">
       <p style="margin:0;font-weight:600;color:var(--texte)">Connexion en deux étapes</p>
@@ -69,6 +69,7 @@
 import { habiller, $, $$, esc, dateFr, envoyerCode, verifierCode, casesCode, session, noter, journal, dernieresConnexions, masquer, ARCS } from './js/commun.js';
 import { EMPLOYES_DEMO, POSTES, MODULES, NIVEAUX, zoneNom } from './js/config.js';
 import { rechercher } from './js/abonnes.js';
+import * as coord from './js/coordination.js';
 habiller();
 $('#arcs').outerHTML = ARCS;
 const lireCode = casesCode($('#code'));
@@ -120,13 +121,23 @@ function ouvrir() {
   $('#p-poste').textContent = `${poste.nom} · ${zoneNom(emp.zone)}`;
   $('#p-lieu').textContent = `Aujourd'hui : ${s.lieu}`;
   const { niveau } = contexte();
-  const vues = [['accueil', 'Accueil'], ['annuaire', 'Annuaire'], ['moi', 'Mes congés et paie'],
+  const vues = [['accueil', 'Accueil'], ['coordination', 'Coordination et crise'], ['annuaire', 'Annuaire'], ['moi', 'Mes congés et paie'],
     ...MODULES.filter((m) => niveau(m.id) > 0).map((m) => [m.id, m.nom])];
   $('#menu-modules').innerHTML = vues.map(([id, nom]) => `<button data-vue="${id}">${esc(nom)}</button>`).join('');
   $$('#menu-modules button').forEach((b) => b.addEventListener('click', () => afficher(b.dataset.vue)));
+  coord.surNavigation(afficher);
+  coord.demarrer(emp, s.lieu, majCoordination);
   afficher('accueil');
 }
-$('#deconnexion').addEventListener('click', () => { session.fermer('employes'); location.reload(); });
+$('#deconnexion').addEventListener('click', () => { coord.arreter(); session.fermer('employes'); location.reload(); });
+
+// Pastille du menu « Coordination et crise » et annuaire tenus à jour.
+let vueCourante = 'accueil';
+function majCoordination() {
+  const b = $('#menu-modules [data-vue="coordination"]');
+  if (b) { const n = coord.aTraiter(); b.innerHTML = `Coordination et crise${n ? ` <span class="compte" aria-label="${n} à traiter">${n}</span>` : ''}`; }
+  if (vueCourante === 'annuaire') afficher('annuaire');
+}
 
 const pastilleNiveau = (n) => `<span class="pastille ${['', 'bleu', 'or', 'ok', 'alerte'][n]}">${NIVEAUX[n]}</span>`;
 
@@ -145,12 +156,14 @@ const VUES = {
     </tbody></table></div></div>
     <p class="aide">${dern ? `Connexion précédente : ${dateFr(dern.date)} · ${esc(dern.appareil)}. ` : ''}Ce n'était pas vous ? Prévenez l'équipe sécurité informatique.</p>`;
   },
-  annuaire() {
-    const lieux = ['Bureau', 'Domicile', 'Mission terrain', 'Bureau', 'Absent'];
-    return `<h1>Annuaire</h1><div class="carte tableau"><table><thead><tr><th>Nom</th><th>Poste</th><th>Zone</th><th>Aujourd'hui</th></tr></thead><tbody>
-      ${EMPLOYES_DEMO.map((e, i) => `<tr><td>${esc(e.nom)}</td><td>${esc(POSTES[e.poste].nom)}</td><td>${esc(zoneNom(e.zone))}</td><td><span class="pastille">${lieux[i % lieux.length]}</span></td></tr>`).join('')}
-    </tbody></table></div><p class="aide">Personnes et statuts fictifs.</p>`;
+  annuaire({ emp: moi }) {
+    return `<h1>Annuaire</h1><div class="carte tableau"><table><thead><tr><th>Nom</th><th>Poste</th><th>Zone</th><th>Présence</th><th></th></tr></thead><tbody>
+      ${EMPLOYES_DEMO.map((e) => { const p = coord.presence(e.id);
+        return `<tr><td>${esc(e.nom)}</td><td>${esc(POSTES[e.poste].nom)}</td><td>${esc(zoneNom(e.zone))}</td><td><span class="point${p.enLigne ? ' on' : ''}"></span> ${esc(p.statut)}</td>
+        <td>${e.id === moi.id ? 'Vous' : `<button class="btn lien" type="button" data-ecrire="${e.id}">Écrire</button>`}</td></tr>`; }).join('')}
+    </tbody></table></div><p class="aide">Personnes fictives. La présence vient des sessions ouvertes dans ce navigateur.</p>`;
   },
+  coordination: () => coord.conteneur(),
   moi() {
     return `<h1>Mes congés et paie</h1><div class="grille">
       <div class="carte"><span class="aide">Jours de congé restants</span><div class="chiffre">[N]</div></div>
@@ -209,6 +222,7 @@ const generique = (m) => ({ niveau, poste }) => `<h1>${esc(m.nom)}</h1><p>Votre 
 function afficher(vue) {
   const ctx = contexte();
   if (MODULES.some((m) => m.id === vue) && ctx.niveau(vue) === 0) vue = 'accueil';
+  vueCourante = vue;
   const rendu = VUES[vue] || generique(MODULES.find((m) => m.id === vue));
   $('#contenu').innerHTML = rendu(ctx);
   $$('#menu-modules button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.vue === vue)));
@@ -219,6 +233,8 @@ function afficher(vue) {
     m.className = 'note ok'; m.textContent = 'Demande envoyée à votre responsable.'; });
   $$('[data-cloture]').forEach((b) => b.addEventListener('click', () => { b.closest('tr').querySelector('td:last-child').innerHTML = '<span class="pastille ok">Clôturé</span>'; }));
   if (vue === 'clients') initRecherche(ctx);
+  if (vue === 'coordination') coord.monter();
+  $$('#contenu [data-ecrire]').forEach((b) => b.addEventListener('click', () => coord.ecrireA(b.dataset.ecrire)));
 }
 
 // Périmètre géographique de la recherche : toutes les zones pour la direction, sinon la zone de l'agent.
