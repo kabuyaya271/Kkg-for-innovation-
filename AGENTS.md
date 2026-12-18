@@ -19,6 +19,10 @@ Langue du site, des messages et des commits : **français**.
 - Garder le site fonctionnel sans serveur ; tester dans un navigateur (`python3 -m http.server`).
 - Textes juridiques (`conditions.html`) : ne pas modifier sans demande explicite du propriétaire.
 
+## Application web ENK (`enk/`)
+- `enk/` est une application web installable (manifeste, `enk/sw.js`, mode hors connexion).
+- Après toute modification de `enk/`, lancer `python3 enk/outils/nouvelle-version.py` avant le commit : la version du service worker et la liste des fichiers hors connexion sont mises à jour, et les onglets ouverts proposent « Mettre à jour ».
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

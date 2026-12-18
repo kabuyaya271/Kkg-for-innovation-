@@ -286,6 +286,24 @@ td.retard{color:var(--alerte)}
   .revele{opacity:1;transform:none}
 }
 
+/* Application web : bouton d'installation, bandeaux de mise à jour et de connexion */
+.installer{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--vert-2);border-radius:10px;background:var(--ok-pale);color:var(--vert);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.installer[hidden]{display:none}
+.installer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.installer:hover{background:var(--vert);color:#fff}
+.bandeau-app{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(640px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;justify-content:space-between;background:var(--blanc);color:var(--encre);border:1px solid var(--bord);border-left:5px solid var(--bleu);border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(15,27,45,.22);font-size:14px}
+.bandeau-app span{color:var(--texte)}
+.bandeau-app.alerte{border-left-color:var(--or)}.bandeau-app.ok{border-left-color:var(--ok)}
+.bandeau-actions{display:flex;gap:8px;flex-wrap:wrap}.bandeau-actions .btn{min-height:42px;padding:0 16px}
+#hors-ligne{bottom:auto;top:12px}
+.aide-installation{max-width:min(520px,calc(100vw - 24px));border:1px solid var(--bord);color:var(--encre)}
+.aide-installation::backdrop{background:rgba(15,27,45,.6)}
+.aide-installation h3{font-size:16px;margin-top:16px}.aide-installation ol{margin:4px 0;padding-left:20px}
+.en-application .entete{padding-top:env(safe-area-inset-top)}
+[data-theme="sombre"] .installer{color:var(--vert-clair);border-color:var(--vert-2)}
+[data-theme="sombre"] .installer:hover{color:#fff}
+[data-theme="sombre"] .bandeau-app{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+
 /* Sélecteur d'apparence */
 .theme{position:relative}
 .theme-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--bord);border-radius:10px;background:var(--blanc);color:var(--texte);cursor:pointer;padding:0}
@@ -342,7 +360,10 @@ td.retard{color:var(--alerte)}
   .panneau{max-width:none;padding:28px 20px}
   .panneau h1{font-size:28px}
   .nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-left:0;padding-bottom:8px;order:2}
-  .theme{margin-left:auto;order:1}
+  .theme{order:1}
+  .installer{margin-left:auto;order:1}
+  .installer[hidden]+.theme{margin-left:auto}
+  .installer span{display:none}
   .nav a{white-space:nowrap}
   .menu{max-width:none;border-right:0;border-bottom:1px solid var(--bord);flex-direction:row;flex-wrap:wrap}
   .menu .profil{width:100%}

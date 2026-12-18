@@ -52,6 +52,8 @@ export function habiller({ demo = true } = {}) {
   document.body.append(pied);
   // Animations chargées après le contenu de la page (le module de la page a fini de s'exécuter).
   import('./animations.js').then((m) => m.animer()).catch(() => {});
+  // Application web : installation, mises à jour, hors connexion.
+  import('./app.js').then((m) => m.demarrer()).catch(() => {});
 }
 
 // ---- Appareil et journal de connexion ----

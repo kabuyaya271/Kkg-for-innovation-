@@ -45,3 +45,10 @@ Ouvrir avec `python3 -m http.server` depuis la racine du dépôt, puis `http://l
 - Décisions RH : faire fixer par ENK le seuil de dépense du responsable et le délai de confirmation d'une suspension (`js/config.js`), et valider les circuits avec un juriste.
 - Coordination : serveur de messagerie en temps réel, audio à faible débit (WebRTC), pont téléphonique et SMS de secours pour les personnes hors ligne.
 - Remplacer la simulation par un vrai serveur : envoi de SMS, comptes, base de données, paiement mobile money.
+
+## Application web et mises à jour
+
+- Le site s'installe comme une application (Android, iPhone, ordinateur) : bouton « Installer l'appli » dans l'en-tête quand le navigateur le permet, sinon lien « Installer l'application » dans le pied de page avec la marche à suivre.
+- Pages, styles et scripts sont servis réseau d'abord : une version publiée s'affiche à la visite suivante, sans vider de cache. Hors connexion ou sur réseau lent (plus de 4 s), la dernière copie gardée s'affiche ; une page jamais ouverte affiche `hors-ligne.html`.
+- Publier une mise à jour : modifier les fichiers, lancer `python3 enk/outils/nouvelle-version.py`, committer et pousser sur `main`. Les onglets et applications ouverts affichent « Nouvelle version disponible · Mettre à jour » (vérification à l'ouverture, au retour sur l'appli et toutes les 30 minutes).
+- Icônes : `images/icone-*.png`, générées depuis `images/logo-enk.png`.
