@@ -45,7 +45,7 @@ Résultat après corrections : **aucune exécution** sur l'ensemble des écrans.
 - **Politique de sécurité du contenu (CSP) stricte** sur chaque page :
   `script-src 'self'` + l'**empreinte sha256** du script de la page. Un script injecté (même
   en ligne) est refusé par le navigateur. Également : `object-src 'none'`, `base-uri 'self'`,
-  `form-action 'self'`, images `'self' data:`, polices limitées à Google Fonts.
+  `form-action 'self'`, images `'self' data:`, polices limitées à Google Fonts, et seul OpenStreetMap autorisé en cadre (carte de la demande d'abonnement).
   Les empreintes sont recalculées automatiquement à chaque publication
   (`enk/outils/nouvelle-version.py`) : elles ne peuvent pas devenir obsolètes.
 - **Aucun script ni gestionnaire d'événement en ligne.** Le script d'apparence est externalisé

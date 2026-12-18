@@ -286,6 +286,9 @@ td.retard{color:var(--alerte)}
   .revele{opacity:1;transform:none}
 }
 
+.gps-carte{margin-top:10px}
+.gps-carte iframe{width:100%;height:220px;border:1px solid var(--bord-champ);border-radius:10px;display:block;background:var(--fond)}
+.gps-carte[hidden]{display:none}
 /* Application web : bouton d'installation, bandeaux de mise à jour et de connexion */
 .installer{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--vert-2);border-radius:10px;background:var(--ok-pale);color:var(--vert);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .installer[hidden]{display:none}

@@ -22,7 +22,7 @@ SW = RACINE / 'sw.js'
 CSP_BASE = ("default-src 'self'; base-uri 'self'; object-src 'none'; "
             "script-src 'self'{hashes}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; "
-            "manifest-src 'self'; worker-src 'self'; form-action 'self'")
+            "frame-src https://www.openstreetmap.org; manifest-src 'self'; worker-src 'self'; form-action 'self'")
 
 def empreintes(html):
     """sha256 (base64) de chaque <script> en ligne (sans attribut src), comme le calcule le navigateur."""

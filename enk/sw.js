@@ -7,7 +7,7 @@
 // - Quand ce fichier change (VERSION), l'application propose « Mettre à jour » aux onglets ouverts.
 // Après une modification du site : python3 enk/outils/nouvelle-version.py (met VERSION et la liste à jour).
 
-const VERSION = '2026-12-18.0651';
+const VERSION = '2026-12-18.0915';
 const CACHE = `enk-${VERSION}`;
 const POLICES = 'enk-polices';
 const DELAI_RESEAU_MS = 4000; // au-delà, on sert la copie gardée et la mise à jour continue en fond

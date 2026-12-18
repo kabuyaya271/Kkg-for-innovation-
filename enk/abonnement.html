@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-lpfSvstTAUSs0NQ7ZyQkupYLZHMcdGJEhZeEBV/4BqU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-vYqWI13De1EFn0Vt0beymA6ng8j34jbLhOiNbO9VW4U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://www.openstreetmap.org; manifest-src 'self'; worker-src 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="js/theme-init.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,6 +63,7 @@
           <p class="aide masque" id="aide-locataire">Il faudra présenter l'accord écrit du propriétaire lors de la visite technique.</p></fieldset>
         <label class="case"><input type="checkbox" id="gps">Joindre ma position actuelle (si je suis sur place)</label>
         <p class="aide" id="gps-etat" role="status"></p>
+        <div id="gps-carte" class="gps-carte" hidden></div>
       </section>
 
       <section class="carte bloc">
@@ -156,15 +157,31 @@ $$('input[name=demandeur]').forEach((r) => r.addEventListener('change', () => {
 }));
 
 let position = null;
+const carte = $('#gps-carte');
+// Aperçu cartographique affiché seulement après que le client a joint sa position (donc l'a acceptée).
+// Les coordonnées sont des nombres ; la carte vient d'OpenStreetMap et demande une connexion.
+function montrerCarte(lat, lon) {
+  const lien = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}`;
+  if (navigator.onLine) {
+    const d = 0.004; // cadre d'environ 400 m autour du point
+    const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - d}%2C${lat - d}%2C${lon + d}%2C${lat + d}&layer=mapnik&marker=${lat}%2C${lon}`;
+    carte.innerHTML = `<iframe title="Carte de votre position" loading="lazy" src="${src}"></iframe>
+      <p class="aide">Vérifiez que le repère est au bon endroit. <a href="${lien}" target="_blank" rel="noopener noreferrer">Ouvrir en grand</a></p>`;
+  } else {
+    carte.innerHTML = `<p class="aide">Position enregistrée (${lat}, ${lon}). La carte s'affichera avec une connexion internet — <a href="${lien}" target="_blank" rel="noopener noreferrer">ouvrir plus tard</a>.</p>`;
+  }
+  carte.hidden = false;
+}
+function cacherCarte() { carte.hidden = true; carte.innerHTML = ''; }
 $('#gps').addEventListener('change', (e) => {
-  const etat = $('#gps-etat'); position = null;
+  const etat = $('#gps-etat'); position = null; cacherCarte();
   if (!e.target.checked) { etat.textContent = ''; return; }
   if (!navigator.geolocation) { etat.textContent = 'Position indisponible sur cet appareil.'; e.target.checked = false; return; }
   etat.textContent = 'Recherche de la position…';
   navigator.geolocation.getCurrentPosition(
-    (p) => { position = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; etat.textContent = `Position jointe (précision ${Math.round(p.coords.accuracy)} m).`; },
-    () => { etat.textContent = 'Position refusée ou introuvable : le point de repère suffit.'; e.target.checked = false; },
-    { timeout: 10000 });
+    (p) => { position = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }; etat.textContent = `Position jointe (précision ${Math.round(p.coords.accuracy)} m).`; montrerCarte(position.lat, position.lon); },
+    () => { etat.textContent = 'Position refusée ou introuvable : le point de repère suffit.'; e.target.checked = false; cacherCarte(); },
+    { timeout: 10000, enableHighAccuracy: true });
 });
 
 const telVerifie = verificationTelephone($('#verif-tel'), $('#tel'));
