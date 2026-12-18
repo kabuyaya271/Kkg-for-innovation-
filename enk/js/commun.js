@@ -17,6 +17,8 @@ const LIENS = [
   ['client.html', 'Espace client', 'btn-nav'],
 ];
 
+import { selecteur } from './theme.js';
+
 export function habiller({ demo = true } = {}) {
   const page = location.pathname.split('/').pop() || 'index.html';
   const entete = document.createElement('header');
@@ -26,6 +28,7 @@ export function habiller({ demo = true } = {}) {
     <nav class="nav" aria-label="Navigation principale">${LIENS.map(([h, t, c]) =>
       `<a href="${h}"${c ? ` class="${c}"` : ''}${h === page ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('')}</nav>
   </div>`;
+  entete.querySelector('.conteneur').append(selecteur());
   document.body.prepend(entete);
   if (demo) {
     const b = document.createElement('div');

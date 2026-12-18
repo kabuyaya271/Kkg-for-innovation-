@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var p=localStorage.getItem('enk-theme')||'auto';var s=p==='sombre'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair'}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Énergie du Nord-Kivu — l'électricité pour tous</title>
 <meta name="description" content="Énergie du Nord-Kivu (ENK) fournit l'électricité à Butembo, Beni, Lubero et dans le territoire de Beni. Achat de crédit, pannes, branchements, recrutement.">
@@ -21,7 +22,7 @@
 .hero svg.fond{position:absolute;right:-220px;bottom:-160px;width:760px;height:420px;opacity:.18;pointer-events:none}
 section{padding:48px 0}
 section h2{font-size:28px}
-.services a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--encre);background:#fff;border:1px solid var(--bord);border-radius:16px;padding:22px;min-height:150px}
+.services a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--encre);background:var(--blanc);border:1px solid var(--bord);border-radius:16px;padding:22px;min-height:150px}
 .services a:hover{border-color:var(--bleu);box-shadow:0 4px 16px rgba(23,107,163,.12)}
 .services svg{width:28px;height:28px}
 .services strong{font-size:17px}
@@ -71,7 +72,7 @@ section h2{font-size:28px}
     </div>
   </section>
 
-  <section id="pannes" style="background:#fff;border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)">
+  <section id="pannes" style="background:var(--blanc);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)">
     <div class="conteneur grille" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px">
       <div>
         <h2>Pannes et travaux en cours</h2>
