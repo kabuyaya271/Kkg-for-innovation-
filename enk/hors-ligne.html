@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var p=localStorage.getItem('enk-theme')||'auto';var s=p==='sombre'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair'}catch(e){}})()</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/theme-init.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hors connexion — Énergie du Nord-Kivu</title>
 <link rel="icon" href="images/favicon-48.png">
@@ -15,7 +17,7 @@
   <h1 style="margin-top:24px">Pas de connexion internet</h1>
   <p>Cette page n'a pas encore été ouverte sur cet appareil, elle n'est donc pas disponible hors connexion. Les pages déjà consultées restent accessibles.</p>
   <div class="note info">Pour acheter du crédit, envoyer une demande ou vous connecter, une connexion est nécessaire. En cas de panne ou de danger électrique, appelez le centre d'appels.</div>
-  <p style="margin-top:24px"><button class="btn" type="button" onclick="location.reload()">Réessayer</button> <a class="btn clair" href="index.html">Accueil</a></p>
+  <p style="margin-top:24px"><button class="btn" type="button" data-recharger>Réessayer</button> <a class="btn clair" href="index.html">Accueil</a></p>
 </main>
 </body>
 </html>

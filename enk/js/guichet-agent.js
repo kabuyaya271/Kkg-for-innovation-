@@ -96,6 +96,13 @@ function ficheReq(r, n) {
       <p id="msg-fiche" role="status"></p></div>` : ''}
   </div>`;
 }
+// Lien GPS : coordonnées forcées en nombres, pour qu'aucune valeur stockée ne puisse injecter
+// de code dans l'attribut href (defense contre une donnee falsifiee dans le navigateur).
+function lienPosition(pos) {
+  const lat = Number(pos && pos.lat), lon = Number(pos && pos.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
+  return ` · <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=18/${lat}/${lon}" target="_blank" rel="noopener noreferrer">position GPS</a>`;
+}
 function ficheAbo(a, n) {
   const t = tarif();
   const e = a.etape, enCours = a.statut === 'en cours';
@@ -111,9 +118,9 @@ function ficheAbo(a, n) {
     <h2>${esc(TYPES_ABONNEMENT.find((x) => x.id === a.type).nom)} · ${esc(a.phase)}</h2>
     <div class="tableau"><table><tbody>
       <tr><th>Demandeur</th><td>${a.organisation ? esc(a.organisation) + ' · ' : ''}${esc(a.nom)} · ${contact(a)}${a.email ? ' · ' + esc(a.email) : ''} · ${esc(a.langue)}</td></tr>
-      <tr><th>Lieu</th><td>${esc(a.quartier)}, ${esc(zoneNom(a.zone))}${a.adresse ? ' · ' + esc(a.adresse) : ''}<br>${esc(a.repere)}${a.position ? ` · <a href="https://www.openstreetmap.org/?mlat=${a.position.lat}&mlon=${a.position.lon}#map=18/${a.position.lat}/${a.position.lon}" target="_blank" rel="noopener">position GPS</a>` : ''}</td></tr>
+      <tr><th>Lieu</th><td>${esc(a.quartier)}, ${esc(zoneNom(a.zone))}${a.adresse ? ' · ' + esc(a.adresse) : ''}<br>${esc(a.repere)}${lienPosition(a.position)}</td></tr>
       <tr><th>Raccordement</th><td>Poteau : ${esc(a.distance)} · ${esc(a.occupation)}${a.occupation === 'Locataire' ? ' (accord du propriétaire à vérifier)' : ''}</td></tr>
-      <tr><th>Appareils</th><td>${a.appareils.length ? esc(a.appareils.join(', ')) : '—'}</td></tr>
+      <tr><th>Appareils</th><td>${(a.appareils || []).length ? esc(a.appareils.join(', ')) : '—'}</td></tr>
       ${a.devis != null ? `<tr><th>Devis</th><td>${esc(fmtUsd(a.devis))} (${esc(fmtCdf(a.devis * t.tauxEnk))})</td></tr>` : ''}
       ${a.compteur ? `<tr><th>Compteur</th><td>${esc(a.compteur)}</td></tr>` : ''}
     </tbody></table></div>

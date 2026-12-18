@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var p=localStorage.getItem('enk-theme')||'auto';var s=p==='sombre'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair'}catch(e){}})()</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-HfB9mFjZ+4xm5RGuQxnh9Ff2YOnLdOFSCizzrbsHzZs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/theme-init.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace candidats — Énergie du Nord-Kivu</title>
 <link rel="icon" href="images/favicon-48.png" sizes="48x48">
@@ -44,7 +46,7 @@
           <div class="etape"><b>2</b><h2>Code et consentement</h2></div>
           <div class="champ"><span class="legende" id="lbl-code">Code à 6 chiffres</span><div class="code" id="code" role="group" aria-labelledby="lbl-code"></div></div>
           <p id="msg2" role="status" class="aide">Demandez d'abord un code à l'étape 1.</p>
-          <label class="case"><input type="checkbox" id="consent"><span>J'ai lu la <a href="confidentialite.html#candidats" target="_blank">politique de confidentialité</a> (version 1.0). <strong>Obligatoire</strong></span></label>
+          <label class="case"><input type="checkbox" id="consent"><span>J'ai lu la <a href="confidentialite.html#candidats" target="_blank" rel="noopener noreferrer">politique de confidentialité</a> (version 1.0). <strong>Obligatoire</strong></span></label>
           <label class="case"><input type="checkbox" id="garder"><span>Garder mon CV pendant 2 ans pour d'autres offres. <span class="aide">Facultatif</span></span></label>
           <button class="btn plein" type="submit" id="btn2" disabled>Voir ma candidature</button>
         </form>

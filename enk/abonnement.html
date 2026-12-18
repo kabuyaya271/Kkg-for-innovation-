@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var p=localStorage.getItem('enk-theme')||'auto';var s=p==='sombre'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=s?'sombre':'clair'}catch(e){}})()</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-lpfSvstTAUSs0NQ7ZyQkupYLZHMcdGJEhZeEBV/4BqU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/theme-init.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demande d'abonnement — Énergie du Nord-Kivu</title>
 <meta name="description" content="Demandez un abonnement et un compteur ENK à Butembo, Beni, Lubero ou dans le territoire de Beni, puis suivez votre demande jusqu'à la mise en service.">
@@ -202,7 +204,8 @@ $('#form-abo').addEventListener('submit', (e) => {
     </tbody></table></div>
     <h3>Et maintenant ?</h3>
     <p>Un agent d'ENK vous appelle pour fixer la visite technique (${esc(ETAPES_ABONNEMENT[1].delai)}). Préparez les documents listés sur cette page. Aucun paiement n'est dû avant le devis.</p>
-    <div class="actions"><button class="btn" type="button" onclick="window.print()">Imprimer</button><a class="btn clair" href="#suivi" id="voir-suivi">Suivre ma demande</a></div></div>`;
+    <div class="actions"><button class="btn" type="button" data-imprimer>Imprimer</button><a class="btn clair" href="#suivi" id="voir-suivi">Suivre ma demande</a></div></div>`;
+  $('[data-imprimer]')?.addEventListener('click', () => window.print());
   $('#s-ref').value = a.ref; $('#s-tel').value = telLisible(a.telephone);
   c.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
