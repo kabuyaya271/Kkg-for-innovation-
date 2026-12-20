@@ -48,6 +48,10 @@ export function habiller({ demo = true } = {}) {
         <li><a href="abonnement.html">Demande d'abonnement</a></li><li><a href="service-client.html">Service client</a></li><li><a href="confidentialite.html">Politique de confidentialité</a></li></ul></div>
     </div>
     <div class="bas">ENK ne vous demandera jamais votre code PIN mobile money. Centre d'appels : numéros des bureaux ci-dessus (à confirmer).</div>
+    <div class="signature">
+      <img src="images/generation-python-96.webp" srcset="images/generation-python-96.webp 1x, images/generation-python-192.webp 2x" width="64" height="64" alt="Logo de Génération Python" loading="lazy" decoding="async">
+      <p><span>Conception et réalisation</span><strong>Génération <b>Python</b></strong><small>Groupe de développeurs · Butembo</small></p>
+    </div>
   </div>`;
   document.body.append(pied);
   // Animations chargées après le contenu de la page (le module de la page a fini de s'exécuter).
